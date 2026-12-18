@@ -1,0 +1,2499 @@
+```html
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>日本腎臓学会誌 セルフトレーニング演習（全15号・全75問）</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans JP"', 'Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#f0fdfa',
+              100: '#ccfbf1',
+              200: '#99f6e4',
+              500: '#14b8a6',
+              600: '#0d9488',
+              700: '#0f766e',
+              800: '#115e59',
+              900: '#134e4a',
+            },
+            navy: {
+              700: '#334155',
+              800: '#1e293b',
+              900: '#0f172a',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    body {
+      background-color: #f4f7f8;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .safe-bottom-pad {
+      padding-bottom: calc(108px + env(safe-area-inset-bottom, 0px));
+    }
+    .footer-safe {
+      padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    }
+    .choice-card {
+      transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+    }
+    .choice-card:active {
+      transform: scale(0.99);
+    }
+    .accordion-chevron {
+      transition: transform 0.2s ease;
+    }
+    .accordion-open .accordion-chevron {
+      transform: rotate(180deg);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-brand-100 selection:text-brand-900">
+  <div id="app" class="flex-1 flex flex-col max-w-[680px] w-full mx-auto bg-[#f4f7f8]">
+    <!-- ヘッダー -->
+    <header class="sticky top-0 z-30 bg-navy-900 text-white shadow-md">
+      <div class="px-4 py-3 flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold bg-brand-600 text-white tracking-wide shrink-0">
+              JJN 全75問
+            </span>
+            <h1 class="text-sm sm:text-base font-bold truncate tracking-tight">
+              腎臓専門医 セルトレ演習
+            </h1>
+          </div>
+          <p class="text-[11px] text-slate-300 mt-0.5 truncate">
+            日本腎臓学会誌 全15号 原文収録
+          </p>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button
+            id="btn-view-quiz"
+            type="button"
+            onclick="switchView('quiz')"
+            class="px-3 py-2 rounded-xl text-xs font-bold bg-brand-600 text-white shadow-sm transition"
+          >
+            演習
+          </button>
+          <button
+            id="btn-view-list"
+            type="button"
+            onclick="switchView('list')"
+            class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-200 hover:bg-slate-700 transition"
+          >
+            一覧・解説
+          </button>
+        </div>
+      </div>
+
+      <!-- 進捗バー＆学習サマリー -->
+      <div class="bg-navy-800/95 border-t border-slate-700/70 px-4 py-2 space-y-1.5">
+        <div class="flex items-center justify-between text-[11px] sm:text-xs text-slate-200 gap-2">
+          <div class="flex items-center gap-2.5 sm:gap-3.5 flex-wrap">
+            <span>解答済: <strong id="stat-answered" class="text-white font-bold">0</strong>/<span id="stat-total">75</span></span>
+            <span>正答率: <strong id="stat-accuracy" class="text-brand-200 font-bold">-%</strong></span>
+            <span>誤答: <strong id="stat-wrong" class="text-amber-300 font-bold">0</strong></span>
+            <span>★: <strong id="stat-bookmark" class="text-teal-300 font-bold">0</strong></span>
+          </div>
+          <button
+            type="button"
+            onclick="toggleResetModal(true)"
+            class="text-[11px] text-slate-300 hover:text-white underline underline-offset-2 py-0.5 px-1 shrink-0"
+          >
+            リセット
+          </button>
+        </div>
+        <div class="w-full h-1.5 bg-slate-700 rounded-full overflow-hidden">
+          <div id="progress-bar-fill" class="h-full bg-brand-500 rounded-full transition-all duration-300" style="width: 0%;"></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- 通知トースト -->
+    <div id="toast-banner" class="hidden mx-4 mt-2.5 px-3.5 py-2.5 rounded-xl bg-navy-900 text-white text-xs sm:text-sm font-medium shadow-md flex items-center justify-between">
+      <span id="toast-message"></span>
+      <button type="button" onclick="hideToast()" class="ml-3 text-slate-300 hover:text-white font-bold px-1">✕</button>
+    </div>
+
+    <!-- フィルター＆検索エリア -->
+    <section class="px-4 pt-3 pb-2">
+      <div class="bg-white rounded-2xl p-3 shadow-sm border border-slate-200/90 space-y-2.5">
+        <!-- 号・特集ドロップダウン ＋ シャッフル -->
+        <div class="flex items-center gap-2">
+          <div class="flex-1 min-w-0">
+            <select
+              id="select-issue"
+              aria-label="号・特集で絞り込み"
+              onchange="handleIssueChange(this.value)"
+              class="w-full rounded-xl border border-slate-300 bg-slate-50 px-3 py-2 text-xs sm:text-sm font-semibold text-slate-800 focus:border-brand-600 focus:bg-white focus:outline-none truncate"
+            >
+              <option value="ALL">すべての号・特集（全15号・75問）</option>
+            </select>
+          </div>
+          <button
+            id="btn-shuffle-toggle"
+            type="button"
+            onclick="toggleShuffle()"
+            class="shrink-0 inline-flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-bold border transition"
+          >
+            <span>🔀</span>
+            <span id="shuffle-label">順番</span>
+          </button>
+        </div>
+
+        <!-- 4フィルタータブ -->
+        <div class="grid grid-cols-4 gap-1.5">
+          <button id="filter-all" type="button" onclick="setFilter('all')" class="py-2 px-1 rounded-xl text-[11px] sm:text-xs font-bold border text-center transition">
+            すべて
+          </button>
+          <button id="filter-unanswered" type="button" onclick="setFilter('unanswered')" class="py-2 px-1 rounded-xl text-[11px] sm:text-xs font-bold border text-center transition">
+            未解答
+          </button>
+          <button id="filter-wrong" type="button" onclick="setFilter('wrong')" class="py-2 px-1 rounded-xl text-[11px] sm:text-xs font-bold border text-center transition">
+            間違えた
+          </button>
+          <button id="filter-bookmark" type="button" onclick="setFilter('bookmark')" class="py-2 px-1 rounded-xl text-[11px] sm:text-xs font-bold border text-center transition">
+            ★要チェック
+          </button>
+        </div>
+
+        <!-- キーワード検索 -->
+        <div class="relative flex items-center">
+          <input
+            id="input-keyword"
+            type="text"
+            value=""
+            oninput="handleKeywordInput(this.value)"
+            placeholder="キーワード検索（例：MGRS、ネフリン、SGLT2、Banff）"
+            class="w-full rounded-xl border border-slate-300 bg-slate-50 pl-3 pr-9 py-2 text-xs sm:text-sm text-slate-800 placeholder:text-slate-400 focus:border-brand-600 focus:bg-white focus:outline-none"
+          />
+          <button
+            id="btn-clear-keyword"
+            type="button"
+            onclick="clearKeyword()"
+            aria-label="検索クリア"
+            class="hidden absolute right-2 text-slate-400 hover:text-slate-700 text-xs font-bold px-2 py-1"
+          >
+            ✕
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 演習ビュー -->
+    <main id="quiz-view" class="flex-1 px-4 pt-1 safe-bottom-pad">
+      <!-- 該当なし表示 -->
+      <div id="empty-state" class="hidden bg-white rounded-2xl p-6 text-center shadow-sm border border-slate-200 mt-1">
+        <p class="text-base font-bold text-slate-800">該当する問題がありません</p>
+        <p id="empty-reason" class="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed"></p>
+        <button
+          type="button"
+          onclick="resetFiltersToAll()"
+          class="mt-4 inline-flex items-center justify-center px-4 py-2.5 rounded-xl bg-brand-700 text-white text-sm font-bold hover:bg-brand-800 transition"
+        >
+          すべての問題を表示
+        </button>
+      </div>
+
+      <!-- 問題カード -->
+      <article id="question-card" class="bg-white rounded-2xl shadow-sm border border-slate-200/90 overflow-hidden mt-1">
+        <!-- カードヘッダー -->
+        <div class="bg-slate-50 border-b border-slate-200/80 px-4 py-3 flex items-start justify-between gap-2">
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span id="q-issue-badge" class="inline-block px-2 py-0.5 rounded-md text-[11px] font-bold bg-navy-900 text-white"></span>
+              <span id="q-number-badge" class="inline-block px-2 py-0.5 rounded-md text-[11px] font-bold bg-brand-100 text-brand-900"></span>
+              <span id="q-mode-badge" class="inline-block px-2 py-0.5 rounded-md text-[11px] font-semibold bg-amber-100 text-amber-900"></span>
+            </div>
+            <p id="q-topic-text" class="text-xs font-semibold text-slate-600 mt-1 leading-snug"></p>
+          </div>
+
+          <button
+            id="btn-bookmark"
+            type="button"
+            onclick="toggleBookmarkCurrent()"
+            aria-label="要チェック切り替え"
+            class="shrink-0 px-3 py-2 rounded-xl border text-xs font-bold flex items-center gap-1 transition"
+          >
+            <span id="bookmark-star">☆</span>
+            <span id="bookmark-text">チェック</span>
+          </button>
+        </div>
+
+        <!-- 進捗＆履歴 -->
+        <div class="px-4 pt-3 flex items-center justify-between text-xs text-slate-500 font-medium">
+          <span id="q-progress-text" class="font-bold text-slate-700">問題 1 / 75</span>
+          <span id="q-history-badge" class="text-[11px] px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600">未解答</span>
+        </div>
+
+        <!-- 問題文 -->
+        <div class="px-4 pt-2.5 pb-3">
+          <div id="q-prompt" class="text-[15px] sm:text-base font-bold text-slate-900 leading-relaxed whitespace-pre-wrap"></div>
+          <p id="q-selection-hint" class="text-xs font-semibold text-brand-700 mt-2"></p>
+        </div>
+
+        <!-- 選択肢 -->
+        <div id="choices-container" class="px-4 pb-4 space-y-2.5"></div>
+
+        <!-- 解答・解説パネル -->
+        <div id="explanation-panel" class="hidden border-t border-slate-200 bg-slate-50/90 px-4 py-4 space-y-3">
+          <div id="result-banner" class="rounded-xl p-3.5 border flex items-start gap-2.5">
+            <span id="result-icon" class="text-lg leading-none mt-0.5"></span>
+            <div class="min-w-0 flex-1">
+              <p id="result-title" class="text-sm font-bold"></p>
+              <p id="result-correct-answers" class="text-xs font-semibold mt-1"></p>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-xl p-3.5 border border-slate-200/90">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-brand-800 mb-2">解説</h3>
+            <div id="explanation-body" class="text-sm text-slate-800 leading-relaxed space-y-2 whitespace-pre-wrap"></div>
+          </div>
+        </div>
+      </article>
+    </main>
+
+    <!-- 一覧・解説ビュー（号別アコーディオン） -->
+    <main id="list-view" class="hidden flex-1 px-4 pt-1 safe-bottom-pad space-y-2.5">
+      <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200 flex items-center justify-between gap-2">
+        <div>
+          <h2 class="text-sm font-bold text-slate-900">号別 問題・解説一覧</h2>
+          <p id="list-count-text" class="text-xs text-slate-500 mt-0.5">号をタップして開閉、問題タップで演習へジャンプ</p>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" onclick="expandCollapseAll(true)" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold">全開</button>
+          <button type="button" onclick="expandCollapseAll(false)" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-bold">全閉</button>
+        </div>
+      </div>
+      <div id="list-container" class="space-y-2.5"></div>
+    </main>
+
+    <!-- 画面下部固定操作バー -->
+    <footer id="bottom-action-bar" class="fixed bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur border-t border-slate-200 shadow-[0_-4px_16px_rgba(15,23,42,0.08)]">
+      <div class="max-w-[680px] mx-auto px-3 pt-2.5 footer-safe flex items-center gap-2">
+        <button
+          id="btn-prev"
+          type="button"
+          onclick="prevQuestion()"
+          class="px-3.5 py-3 rounded-xl border border-slate-300 bg-white text-slate-700 text-sm font-bold hover:bg-slate-50 disabled:opacity-40 disabled:pointer-events-none shrink-0"
+        >
+          前へ
+        </button>
+
+        <button
+          id="btn-submit"
+          type="button"
+          onclick="submitAnswer()"
+          class="flex-1 py-3 px-4 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-sm sm:text-base font-bold shadow-sm transition disabled:opacity-40 disabled:pointer-events-none"
+        >
+          解答する
+        </button>
+
+        <button
+          id="btn-toggle-exp"
+          type="button"
+          onclick="toggleExplanationManual()"
+          class="px-3 py-3 rounded-xl border border-brand-700/30 bg-brand-50 text-brand-800 text-xs sm:text-sm font-bold hover:bg-brand-100 shrink-0"
+        >
+          解説
+        </button>
+
+        <button
+          id="btn-next"
+          type="button"
+          onclick="nextQuestion()"
+          class="px-3.5 py-3 rounded-xl bg-navy-900 hover:bg-navy-800 text-white text-sm font-bold shrink-0"
+        >
+          次へ
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- リセット確認モーダル（confirm()不使用） -->
+  <div id="reset-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl border border-slate-200 space-y-4">
+      <h3 class="text-base font-bold text-slate-900">学習履歴をリセットしますか？</h3>
+      <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+        全75問の解答履歴、正答率、間違えた問題フラグ、要チェック（★）がすべて初期化されます。
+      </p>
+      <div class="flex items-center justify-end gap-2 pt-1">
+        <button
+          type="button"
+          onclick="toggleResetModal(false)"
+          class="px-4 py-2.5 rounded-xl border border-slate-300 text-slate-700 text-xs sm:text-sm font-semibold hover:bg-slate-50"
+        >
+          キャンセル
+        </button>
+        <button
+          type="button"
+          onclick="confirmResetHistory()"
+          class="px-4 py-2.5 rounded-xl bg-rose-600 text-white text-xs sm:text-sm font-semibold hover:bg-rose-700"
+        >
+          リセットする
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * 日本腎臓学会誌（JJN）セルフトレーニング問題 全15号・全75問 原文データ
+     */
+    const QUESTIONS_DATA = [
+      // === 1. JJN66-1 特集 腎臓学この1年の進歩（全3問） ===
+      {
+        id: 'jjn66-1-q1',
+        issue: 'JJN66-1',
+        topic: '特集 腎臓学この1年の進歩',
+        number: '問1',
+        type: 'multi',
+        selectCount: 2,
+        prompt: 'ネフリン（Nephrin）に関する次の記述のうち誤りはどれか。2つ選べ。',
+        choices: [
+          { key: 'a', label: 'ネフリンをコードする遺伝子はNPHS2である。' },
+          { key: 'b', label: 'ネフリンはスリット膜を構成する主要蛋白である。' },
+          { key: 'c', label: 'ネフリン遺伝子の変異は先天性ネフローゼ症候群の病因のひとつである。' },
+          { key: 'd', label: 'ネフリン遺伝子は小児ステロイド感受性ネフローゼ症候群の疾患感受性遺伝子と考えられている。' },
+          { key: 'e', label: '抗ネフリン抗体は膜性腎症の病態に関与すると考えられている。' }
+        ],
+        answers: ['a', 'e'],
+        explanation: '× a ネフリンをコードする遺伝子はNPHS1である。（NPHS2はポドシンをコードする遺伝子）\n○ b ネフリンはスリット膜を構成する主要蛋白である。\n○ c ネフリン遺伝子の変異はフィンランド型ネフローゼ症候群の原因となる。\n○ d ネフリン遺伝子は小児ステロイド感受性ネフローゼ症候群の疾患感受性遺伝子と考えられている。\n× e 抗ネフリン抗体は微小変化型ネフローゼ症候群の病態に関与すると考えられている。'
+      },
+      {
+        id: 'jjn66-1-q2',
+        issue: 'JJN66-1',
+        topic: '特集 腎臓学この1年の進歩',
+        number: '問2',
+        type: 'single',
+        selectCount: 1,
+        prompt: '移植用臓器として近年，異種動物の臓器を利用した研究が進められている。移植用臓器として実際に脳死患者への移植が試みられた異種動物種は以下のどれか。',
+        choices: [
+          { key: 'a', label: 'ラット' },
+          { key: 'b', label: 'カニクイザル' },
+          { key: 'c', label: 'ブタ' },
+          { key: 'd', label: 'ヒツジ' },
+          { key: 'e', label: 'ヒヒ' }
+        ],
+        answers: ['c'],
+        explanation: '移植用臓器として異種動物の利用は，1980年代まではヒヒやチンパンジーなどの非ヒト霊長類でも検討されていたが，近年ではブタが臓器供給源として好ましいと認識されるに至った。ブタは多胎妊娠であり繁殖がしやすく安定した供給が可能である。さらに成長が早いため，6カ月程度で臓器サイズがヒトと同等となる。遺伝子編集技術にも応用ができ，病原性微生物フリーの状態での管理が可能なため，人獣共通感染症の伝播リスクが低いと考えられている。また，家畜動物であることから動物愛護的問題が非ヒト霊長類と比較して少ないことも理由である。2022年には脳死患者に対し，ヒト移植用に適応させたブタ腎臓を移植する試みがなされ，生体環境での尿産生と腎機能の改善が報告された。'
+      },
+      {
+        id: 'jjn66-1-q3',
+        issue: 'JJN66-1',
+        topic: '特集 腎臓学この1年の進歩',
+        number: '問3',
+        type: 'combo',
+        selectCount: 1,
+        prompt: 'IgA腎症に関する次の記述のうち，正しいのはどれか。\n1. IgA腎症の予後分類を行ううえで，組織学的重症度分類と臨床的重症度分類が必要である。組織学的重症度分類において，急性病変と慢性病変を評価する必要があるが，メサンギウム細胞増殖は急性病変として評価しない。\n2. 新型コロナワクチン接種後の肉眼的血尿が報告されているが，RNAワクチン接種後に多くみられ，女性に多くみられる。\n3. 本症の予後を悪化させる因子として可能性が高いものは，蛋白尿，高血圧，肥満，喫煙，中等度の運動負荷である。\n4. 本邦では口蓋扁桃摘出術（扁摘）およびステロイドパルス療法が多くの施設で広く施行され，一定の効果がみられている。国外からの報告では扁摘治療の有効性は示されておらず，日本と欧州のガイドラインでのみ推奨されている。\n5. IgA腎症診療ガイドライン2020では，成人IgA腎症の治療アルゴリズムとして，推算糸球体濾過量（eGFR）30mL/分/1.73m2以上かつ尿蛋白量0.5g/日未満の場合は，薬物療法なしでの経過観察を基本としている。',
+        choices: [
+          { key: 'a', label: '（1，2，3）' },
+          { key: 'b', label: '（1，2，5）' },
+          { key: 'c', label: '（1，4，5）' },
+          { key: 'd', label: '（2，3，4）' },
+          { key: 'e', label: '（3，4，5）' }
+        ],
+        answers: ['b'],
+        explanation: '○ 1 組織学的重症度分類で急性病変は，細胞性半月体，線維細胞性半月体，慢性病変は全節性糸球体硬化，分節性糸球体硬化，線維性半月体を評価する。\n○ 2 厚生労働省「難治性腎障害に関する調査研究」IgA腎症ワーキンググループの調査では，肉眼的血尿陽性者は全例ファイザーのRNAワクチン接種者で，女性が83％を占めている。\n× 3 IgA腎症を含むCKD患者において，中等度までの運動負荷は尿蛋白を増加させず，腎機能を進行させなかったと報告されている。\n× 4 海外のガイドラインでは，扁摘はIgA腎症の治療として必ずしも推奨されていない。KDIGOガイドライン2021では「Specific populationsとして，Japanese - consider tonsillectomy」と記載が追記された。欧州では推奨されていない。\n○ 5 IgA腎症診療ガイドライン2020の成人IgA腎症の治療アルゴリズムでは，eGFR 30mL/分/1.73m2以上かつ尿蛋白量0.5g/日未満の場合は，薬物療法なしでの経過観察を基本としている。'
+      },
+
+      // === 2. JJN66-2 特集 Aging and Kidney Disease（全2問） ===
+      {
+        id: 'jjn66-2-q1',
+        issue: 'JJN66-2',
+        topic: '特集 Aging and Kidney Disease',
+        number: '問1',
+        type: 'single',
+        selectCount: 1,
+        prompt: '高齢者の腎に関する次の記述のうち，誤りはどれか。1つ選べ。',
+        choices: [
+          { key: 'a', label: '腎血流量が低下する。' },
+          { key: 'b', label: '経年的に糸球体濾過量が低下する。' },
+          { key: 'c', label: '腎囊胞が増加する。' },
+          { key: 'd', label: '尿細管濃縮力が増大する。' },
+          { key: 'e', label: '腎サイズが縮小する。' }
+        ],
+        answers: ['d'],
+        explanation: '○ a 腎血流量（RBF）は経年的に低下する。\n○ b RBF低下を反映して糸球体濾過量（GFR）は低下する。\n○ c 加齢に伴い腎囊胞が増加する。\n× d 尿細管濃縮力は一般的に低下する。\n○ e 腎皮質の萎縮を反映して腎サイズは縮小する。'
+      },
+      {
+        id: 'jjn66-2-q2',
+        issue: 'JJN66-2',
+        topic: '特集 Aging and Kidney Disease',
+        number: '問2',
+        type: 'multi',
+        selectCount: 2,
+        prompt: '透析患者に関する次の記述のうち，誤りはどれか。2つ選べ。',
+        choices: [
+          { key: 'a', label: '2022年末において75歳以上の患者が過半数を占めている。' },
+          { key: 'b', label: '腹膜透析患者は血液透析患者より平均年齢が低い。' },
+          { key: 'c', label: '腹膜透析患者は在宅血液透析患者より平均年齢が低い。' },
+          { key: 'd', label: '2022年末において60歳以上の患者が約80％を占めている。' },
+          { key: 'e', label: '2022年度の導入患者において60歳以上の患者が約80％を占めている。' }
+        ],
+        answers: ['a', 'c'],
+        explanation: '× a 75歳以上の占める割合は39.3％である。\n○ b 2021年末の腹膜透析患者の平均年齢は67.34歳であり，血液透析患者の平均年齢は71.42歳となっている。2010年以降のデータでも約4歳腹膜透析患者の平均年齢が低くなっている（WADDAシステム）。\n× c 2021年末の腹膜透析患者の平均年齢は67.34歳であり，在宅血液透析患者の平均年齢は56.76歳となっている（WADDAシステム）。\n○ d 2022年末において60歳以上の患者が占める割合は78.9％である。\n○ e 2022年度の導入患者において60歳以上の患者が占める割合は81％である。'
+      },
+
+      // === 3. JJN66-3 特集 小児腎臓病学の進歩（全5問） ===
+      {
+        id: 'jjn66-3-q1',
+        issue: 'JJN66-3',
+        topic: '特集 小児腎臓病学の進歩',
+        number: '問1',
+        type: 'combo',
+        selectCount: 1,
+        prompt: 'Dent病に関する次の記述のうち，正しいのはどれか。\n1. 病理組織所見は全節性硬化，巣状分節性糸球体硬化，間質の線維化，尿細管の萎縮など，非特異的である。\n2. 常染色体顕性の疾患で，原因遺伝子としてCLCN5とOCRLが知られている。\n3. 末期腎不全に至ることは稀である。\n4. 本邦では3歳児検尿や学校検尿で発見されることが多い。\n5. 腎の石灰化を認めることがある。',
+        choices: [
+          { key: 'a', label: '（1，2，3）' },
+          { key: 'b', label: '（1，2，5）' },
+          { key: 'c', label: '（1，4，5）' },
+          { key: 'd', label: '（2，3，4）' },
+          { key: 'e', label: '（3，4，5）' }
+        ],
+        answers: ['c'],
+        explanation: '○ 1 腎生検は通常行われないが，生検が行われた例では糸球体の全節性硬化や尿細管の変性や萎縮など，非特異的な所見を認める。\n× 2 X染色体連鎖性の疾患である。\n× 3 進行性の腎機能障害を認め，成人期以降に末期腎不全に至るが，成人期後期以降も腎機能が保たれる例もある。\n○ 4 本邦では幼児期や学童期の無症候性蛋白尿として発見される例が多い。\n○ 5 低分子蛋白尿の他，高カルシウム尿症，腎石灰化，腎結石などを認めることがある。'
+      },
+      {
+        id: 'jjn66-3-q2',
+        issue: 'JJN66-3',
+        topic: '特集 小児腎臓病学の進歩',
+        number: '問2',
+        type: 'multi',
+        selectCount: 2,
+        prompt: 'Alport症候群に関する次の記述のうち，誤りはどれか。2つ選べ。',
+        choices: [
+          { key: 'a', label: 'Ⅳ型コラーゲンα鎖遺伝子の病的バリアントに起因する。' },
+          { key: 'b', label: 'X連鎖型の女性は保因者であるため，症状は軽症であり腎不全にはならない。' },
+          { key: 'c', label: '糸球体のⅣ型コラーゲン染色で，α5鎖はX連鎖型の男性では染色されず，女性では一部が染色されるが，全く正常の場合でもAlport症候群は否定できない。' },
+          { key: 'd', label: '治療は，レニン-アンジオテンシン系阻害薬およびシクロスポリンが推奨されている。' },
+          { key: 'e', label: '家族性血尿があり，腎不全の家族歴があれば，腎生検に先行して遺伝子検査を行う。' }
+        ],
+        answers: ['b', 'd'],
+        explanation: '○ a X連鎖型はⅣ型コラーゲンα5鎖をコードするCOL4A5の病的バリアントに起因し，常染色体顕性型および潜性型はⅣ型コラーゲンα3鎖をコードするCOL4A3あるいはα4鎖をコードするCOL4A4の病的バリアントに起因する。\n× b 女性患者は，男性患者と比較すると腎機能障害の進行は遅いが，45歳までに12％，60歳までに30％，80歳までに40％が末期腎不全に至るため，必ずしも腎予後は良好とはいえない。\n○ c Ⅳ型コラーゲンα5鎖が全く正常な場合や，非典型的な染色パターンをとることもあるため，臨床所見や家族歴からAlport症候群が否定できない場合は遺伝子検査を検討する。\n× d 「アルポート症候群診療ガイドライン2017」ではレニン-アンジオテンシン系阻害薬のみが推奨されている。以前はシクロスポリンの有効性を示す報告が散見されたが，蛋白尿の減少が一時的であることと，腎毒性が出現する症例があることから，ガイドラインでは推奨されていない。\n○ e 遺伝子検査を先行させることで，不要な腎生検を回避することが可能である。また，持続的血尿を認め，Ⅳ型コラーゲン遺伝子変異が示されれば，Alport症候群の確定診断が可能である。'
+      },
+      {
+        id: 'jjn66-3-q3',
+        issue: 'JJN66-3',
+        topic: '特集 小児腎臓病学の進歩',
+        number: '問3',
+        type: 'multi',
+        selectCount: 2,
+        prompt: '20歳女性。13歳時の学校検尿で尿蛋白を指摘され，経過観察をされていた。最近，尿蛋白が増えてきたため腎臓内科を受診。腎生検を施行され，巣状分節性糸球体硬化症と診断された。\n家族歴：父と父の姉が30代で末期腎不全。父方祖母も末期腎不全に至っている。\n現症：身長160cm　体重48kg\n尿所見：蛋白（2＋），糖（-），潜血（-）。尿蛋白2.6g/gCr\n血液生化学所見：BUN 7.2mg/dL，Cr 0.54mg/dL，Alb 4.0g/dL\nこの患者の今後の治療方針について，最も当てはまるのはどれか。2つ選べ。',
+        choices: [
+          { key: 'a', label: '発症年齢が高いため遺伝性疾患は考えない。' },
+          { key: 'b', label: '本人や父の腎外症状（神経学的所見を含む）にも注意する必要がある。' },
+          { key: 'c', label: '家族歴より常染色体潜性遺伝形式を考える。' },
+          { key: 'd', label: '患者に説明なく，まずはアンジオテンシン変換酵素阻害薬を投与する。' },
+          { key: 'e', label: '濃厚な家族歴から遺伝性疾患も考慮する。' }
+        ],
+        answers: ['b', 'e'],
+        explanation: 'INF2の病的バリアントを有する症例を想定した問題である。\n× a 発症年齢だけでは一概に遺伝性疾患を否定することはできない。常染色体顕性疾患の場合は潜性疾患に比べ発症年齢が高い場合がある。\n○ b 腎外症状を有する場合は遺伝性疾患を考えるきっかけとなるため，注意深く精査をする必要がある。\n× c 家族歴からは常染色体顕性遺伝形式が考えられる。\n× d アンジオテンシン変換酵素阻害薬は効果的ではあるが副作用として催奇形性があるため，妊娠可能な女性に説明なく安易に処方をするのは控えるべきである。\n○ e 腎症状を有する家族歴は遺伝性疾患を考えるきっかけとなるため，家族歴の聴取は重要である。'
+      },
+      {
+        id: 'jjn66-3-q4',
+        issue: 'JJN66-3',
+        topic: '特集 小児腎臓病学の進歩',
+        number: '問4',
+        type: 'multi',
+        selectCount: 2,
+        prompt: 'Coenzyme Q10（CoQ10）腎症の特徴に関する次の記述のうち，誤りはどれか。2つ選べ。',
+        choices: [
+          { key: 'a', label: '成人には発症しない' },
+          { key: 'b', label: 'CoQ10補充に反応しない' },
+          { key: 'c', label: '常染色体潜性遺伝形式である' },
+          { key: 'd', label: '腎病理組織学的にFSGSが特徴的である' },
+          { key: 'e', label: 'COQ6遺伝子によるCoQ10腎症ではSRNSと難聴の合併が特徴である' }
+        ],
+        answers: ['a', 'b'],
+        explanation: '× a 成人でもCoenzyme Q10（CoQ10）腎症（COQ8Bなど）の報告はある。\n× b CoQ10の早期投与によって蛋白尿減少，腎機能の保持が報告されている。\n○ c 常染色体潜性遺伝形式である。\n○ d 腎病理組織学的にFSGSが特徴的である。\n○ e COQ6遺伝子によるCoQ10腎症ではSRNSと難聴の合併が特徴である。'
+      },
+      {
+        id: 'jjn66-3-q5',
+        issue: 'JJN66-3',
+        topic: '特集 小児腎臓病学の進歩',
+        number: '問5',
+        type: 'multi',
+        selectCount: 2,
+        prompt: '巣状分節性糸球体硬化症（FSGS）を原疾患とした腎移植レシピエントに関する次の記述のうち，誤りはどれか。2つ選べ。',
+        choices: [
+          { key: 'a', label: '2009年の腎移植後ケアに関する国際的腎臓病ガイドライン機構（KDIGO）ガイドラインでは，FSGSを原発性腎疾患として有するレシピエントに対して，1週目まで1日1回の蛋白尿をスクリーニングすることを推奨している。' },
+          { key: 'b', label: '腎移植後FSGS再発の液性因子として，抗nephrin抗体が関与する可能性が報告された。' },
+          { key: 'c', label: '腎移植後FSGS再発の病態には補体が関与している。' },
+          { key: 'd', label: '腎移植後FSGS再発の治療として，保険適用の範囲で行える血漿交換は4回までである。' },
+          { key: 'e', label: 'FSGSは，小児末期腎不全の原因の第2位である。' }
+        ],
+        answers: ['c', 'd'],
+        explanation: '○ a 2009年のKDIGOガイドラインでは，FSGSを原疾患とした腎移植レシピエントに対して蛋白尿のスクリーニングを，1週目までは1日1回，その後4週目までは週1回，その後1年目までは3カ月に1回，2年目以降は年1回実施するよう推奨している。\n○ b 移植後FSGS再発例の全例で抗nephrin抗体価がカットオフ値より高値で，非再発例と遺伝性FSGSは全例陰性であったことが報告された。\n× c 移植後FSGS再発11例で抗nephrin抗体の関与を報告した研究では，移植腎生検組織でIgGと共局在する補体の沈着を認めず，補体の関与は否定的であることが示された。\n× d 腎移植後に限らず，FSGSの治療として従来の薬物療法では効果が得られず，ネフローゼ症候群状態を持続し，血清コレステロール値が250mg/dL以下に下がらない場合に，一連につき3カ月間に限って12回を限度として算定することができる。\n○ e FSGSは，小児では末期腎不全の原因疾患として2番目に多く，腎移植後に再発をきたすことがある。'
+      },
+
+      // === 4. JJN66-5 特集 原点に立ち返る―腎病理診断学への再入門―（全4問） ===
+      {
+        id: 'jjn66-5-q1',
+        issue: 'JJN66-5',
+        topic: '特集 原点に立ち返る―腎病理診断学への再入門―',
+        number: '問1',
+        type: 'multi',
+        selectCount: 2,
+        prompt: 'PAS染色の写真を示す（※学会誌原本の病理写真を参照）。次の記述のうち，正しいのはどれか。2つ選べ。',
+        choices: [
+          { key: 'a', label: '糸球体は3個観察され，細胞性半月体を1個認める。' },
+          { key: 'b', label: '糸球体にはメサンギウム基質の拡大を認める。' },
+          { key: 'c', label: 'メサンギウム融解を認める。' },
+          { key: 'd', label: '血管極には変化を認めない。' },
+          { key: 'e', label: '尿細管は高度に萎縮し間質の線維化を伴う。' }
+        ],
+        answers: ['b', 'c'],
+        explanation: '× a 半月体はみられない。\n○ b 3個中3個とも認められる。\n○ c 3個中2個に認められる。\n× d 血管極には細動脈の硝子化とpolar vasculosisを認める。\n× e 尿細管の萎縮は軽度で，間質の線維化はみられない。'
+      },
+      {
+        id: 'jjn66-5-q2',
+        issue: 'JJN66-5',
+        topic: '特集 原点に立ち返る―腎病理診断学への再入門―',
+        number: '問2',
+        type: 'multi',
+        selectCount: 2,
+        prompt: '次の組み合わせのうち，誤りはどれか。2つ選べ。',
+        choices: [
+          { key: 'a', label: 'granular swollen epithelial cells（GSECs）─ミトコンドリア病' },
+          { key: 'b', label: '軽鎖円柱─PAS染色陽性' },
+          { key: 'c', label: '間質縞状線維化─カルシニューリン阻害薬（CNI）' },
+          { key: 'd', label: '傍尿細管滲み込み病変─集合管' },
+          { key: 'e', label: '内膜弾性線維症─動脈硬化' }
+        ],
+        answers: ['b', 'd'],
+        explanation: '○ a ミトコンドリア病では遠位尿細管や集合管の上皮の胞体が，好酸性の粗大顆粒状物質を入れて孤立性に腫大・突出する特異な像を認める。ただし，疾患特異的な病変ではなく，高齢者や低出生体重関連腎症でも認めることがある。\n× b M蛋白血症で出現する軽鎖円柱はPAS染色弱陽性ないし陰性である。PAS染色にて陽性となる硝子円柱との鑑別点となる。\n○ c カルシニューリン阻害薬（CNI）に伴う腎障害としてしばしば間質に縞状線維化を認める。病変は髄放線を主体に出現する。CNIによる動脈収縮に伴う虚血に基づく病変であることが原因である。\n× d 糖尿病性腎症では，尿細管の上皮細胞と尿細管基底膜（TBM）との間にPAS染色陽性，PAM染色陰性の血漿成分が蓄積した特異な像を呈する。傍尿細管滲み込み病変（paratubular basement membrane insudation：PTBMI）と呼ばれており，病変は主として近位尿細管に認める。\n○ e 小葉間動脈や弓状動脈にしばしば認める動脈硬化では，内膜の線維性肥厚とともに内弾性板の多層化，すなわち弾性線維症（fibroelastosis）による内膜肥厚を認める。'
+      },
+      {
+        id: 'jjn66-5-q3',
+        issue: 'JJN66-5',
+        topic: '特集 原点に立ち返る―腎病理診断学への再入門―',
+        number: '問3',
+        type: 'multi',
+        selectCount: 2,
+        prompt: '腎生検の免疫蛍光染色（IF）に関する次の記述のうち，誤りはどれか。2つ選べ。',
+        choices: [
+          { key: 'a', label: 'IF標本では，糸球体，尿細管，血管，間質において染色態度を観察し，糸球体以外の陽性像も必要に応じて記録する。' },
+          { key: 'b', label: '膜性腎症では基底膜に顆粒状の陽性像をIgG染色で認め，PLA2R染色やNELL1染色などの既知の標的抗原に対する追加染色をすることで病態の理解に役立つ。' },
+          { key: 'c', label: '抗GBM病ではIgG染色で糸球体基底膜に線状の陽性所見を認め，電子顕微鏡像の高電子密度沈着物に相当する所見である。' },
+          { key: 'd', label: 'アミロイドーシスの軽鎖染色では，一般的には凍結標本よりもホルマリン固定標本を用いた染色が感度よく，判定に適している。' },
+          { key: 'e', label: 'ホルマリン固定では蛋白が架橋されて抗原性の障害となるため，ホルマリン固定パラフィン包埋（FFPE）標本におけるIFでは蛋白溶解酵素や熱処理などを加えてから1次抗体で染色する。' }
+        ],
+        answers: ['c', 'd'],
+        explanation: '○ a 糸球体においては沈着部位，パターン，輝度，割合を記載し，尿細管・血管・間質への陽性像も必要に応じて記録する。\n○ b 膜性腎症におけるIgG染色陽性像は診断の根拠になる重要な所見であり，PLA2RとNELL1染色などの追加染色が有用である。\n× c 抗GBM病ではIgG染色で線状の陽性所見をみるが，電子顕微鏡で高電子密度沈着物はみられない。\n× d 軽鎖染色は一般的には凍結標本における感度がよく，アミロイドーシスにおいても凍結標本での染色が推奨される（軽鎖近位尿細管症LCPTではFFPEを用いた染色のほうが感度がよい）。\n○ e ホルマリン固定標本の免疫蛍光染色（IF-P）では，前処理として蛋白分解酵素などを用いる。'
+      },
+      {
+        id: 'jjn66-5-q4',
+        issue: 'JJN66-5',
+        topic: '特集 原点に立ち返る―腎病理診断学への再入門―',
+        number: '問4',
+        type: 'multi',
+        selectCount: 2,
+        prompt: '72歳の女性。これまで検診で異常を指摘されたことはない。2年前にCr 1.2mg/dLと軽度の腎機能低下が指摘されたが，尿所見に異常なし。1年前から高血圧（159/90mmHg）が出現し，降圧薬で経過観察されている。その後次第に腎機能が悪化したため，当院紹介受診（Cr 4.8mg/dL，UA 7.2mg/dL）。1か月後にCr 8.4mg/dLとさらに悪化したため，緊急入院した。腹部単純CTで両腎腫大を認めたが，明らかな囊胞形成は見られなかった。尿蛋白（+），尿潜血（+），尿中β2mg 872ng/mL，NAG 10.4U/Lだった。MPO-ANCA，PR3-ANCAは共に陰性であった。第7病日に行った腎生検を示す（Masson染色）。糸球体に半月体や増殖性変化を認めず，血管炎の所見も認めなかった。間質に線維化があるが炎症細胞浸潤は目立たなかった。IFは陰性である。この患者で正しいのはどれか。2つ選べ。',
+        choices: [
+          { key: 'a', label: '常染色体顕性（優性）遺伝である。' },
+          { key: 'b', label: '線毛病の一つである。' },
+          { key: 'c', label: 'Ⅳ型コラーゲンの免疫染色が有用である。' },
+          { key: 'd', label: 'Uromodulinの異常蓄積が疑われる。' },
+          { key: 'e', label: 'Mucin-1の遺伝子異常が疑われる。' }
+        ],
+        answers: ['a', 'e'],
+        explanation: '高齢発症で尿所見が乏しく間質線維化を主体とする腎不全症例であり，常染色体顕性尿細管間質性腎疾患（ADTKD）を疑う。\n○ a ADTKDは常染色体顕性（優性）遺伝形式をとり，家族歴の聴取が重要であるが，孤発例も多い。\n× b ADTKDは，多発性囊胞腎やネフロン癆などの線毛病とは区別され，変異蛋白の産生と蓄積が病態であり，ERストレス病と考えられている。\n× c Ⅳ型コラーゲンの異常はAlport症候群である。\n× d Uromodulin型のADTKDでは尿酸排泄が傷害されて若年性高尿酸血症が必発する。本例では尿酸値からUromodulin型のADTKDは否定的である。\n○ e Mucin-1型のADTKDはUromodulin型に次いで頻度が高く，高齢発症も多く本症例で最も可能性が高い。'
+      },
+
+      // === 5. JJN66-7 特集 慢性腎臓病の食事・運動療法（全4問） ===
+      {
+        id: 'jjn66-7-q1',
+        issue: 'JJN66-7',
+        topic: '特集 慢性腎臓病の食事・運動療法',
+        number: '問1',
+        type: 'multi',
+        selectCount: 2,
+        prompt: '慢性腎臓病（CKD）患者における運動療法について正しいのはどれか。2つ選べ。',
+        choices: [
+          { key: 'a', label: 'CKD患者には安静や運動制限が推奨されている。' },
+          { key: 'b', label: 'レジスタンス運動は最大筋力（1RM）の60～75%強度で実施する。' },
+          { key: 'c', label: '有酸素運動は自覚的運動強度（Borg指数）の15～17の強さで行う。' },
+          { key: 'd', label: '腎機能が低下すると筋力やバランス機能などの身体機能が低下しやすい。' },
+          { key: 'e', label: '有酸素運動は効果的であるが，レジスタンス運動は禁忌である。' }
+        ],
+        answers: ['b', 'd'],
+        explanation: '× a ガイドラインでも保存期CKD患者における運動療法は推奨されるようになっている。\n○ b レジスタンス運動は，最大筋力（1RM）の60～75%の強度で週2～3日，1セット10～15回の運動を1～数セット実施することが勧められている。\n× c 有酸素運動は中等度強度（Borg指数11～13）が推奨される。Borg 15～17の高強度運動は血圧上昇を招く恐れが高く推奨されていない。\n○ d CKD患者の身体機能はCKDステージの進行に伴い低下しやすく，フレイルやプレフレイルの割合は増加する。\n× e 有酸素運動とレジスタンス運動を併用することが推奨されている。'
+      },
+      {
+        id: 'jjn66-7-q2',
+        issue: 'JJN66-7',
+        topic: '特集 慢性腎臓病の食事・運動療法',
+        number: '問2',
+        type: 'single',
+        selectCount: 1,
+        prompt: '透析患者の運動療法に関する次の記述のうち，正しいのはどれか。1つ選べ。',
+        choices: [
+          { key: 'a', label: '透析中の運動療法は透析後半2時間で行う。' },
+          { key: 'b', label: '運動処方のFITTの原則とは，運動頻度，インターバル，強度および時間から構成される。' },
+          { key: 'c', label: '透析中に有酸素運動を行うことは困難である。' },
+          { key: 'd', label: '透析中の運動のほうが，非透析日の運動に比べて治療効果が高い。' },
+          { key: 'e', label: '透析患者において運動療法は運動耐容能，身体機能，標準化透析量（Kt/V）を改善する。' }
+        ],
+        answers: ['e'],
+        explanation: '× a 透析中の運動療法は循環動態が安定した透析前半2時間以内に行うことが推奨されている。\n× b 運動処方のFITTは，運動頻度（Frequency），強度（Intensity），時間（Time），種類（Type）である。\n× c 透析中にはエルゴメーターによる有酸素運動が多く行われている。\n× d 非透析日のほうが運動効果が高い。\n○ e 透析患者に対する運動療法による運動耐容能，身体機能，標準化透析量（Kt/V）改善効果はメタ解析で示されている。'
+      },
+      {
+        id: 'jjn66-7-q3',
+        issue: 'JJN66-7',
+        topic: '特集 慢性腎臓病の食事・運動療法',
+        number: '問3',
+        type: 'multi',
+        selectCount: 2,
+        prompt: 'CKD患者（保存期）における食事療法に関する次の記述のうち，誤りはどれか。2つ選べ。',
+        choices: [
+          { key: 'a', label: 'サルコペニアを合併したCKDステージG4の場合，たんぱく質制限を緩和する場合には1.3g/kgBW/日を目安にする。' },
+          { key: 'b', label: 'CKD患者の血清カリウム値を3.5mEq/L以上，5.0mEq/L未満に管理することが推奨されている。' },
+          { key: 'c', label: 'CKDのステージ進行および腎代替療法への導入を抑制する可能性があるため，管理栄養士が介入することが推奨されている。' },
+          { key: 'd', label: 'アルカリ性食品（野菜や果物など）の摂取は内因性酸産生量（NEAP）を抑制する。' },
+          { key: 'e', label: '食塩摂取制限とレニン・アンジオテンシン系阻害薬などの降圧薬は，降圧，尿蛋白減少に対して相乗的に働くことが示唆されている。' }
+        ],
+        answers: ['a', 'b'],
+        explanation: '× a CKDステージG4でたんぱく質制限を緩和する場合の目安は0.8g/kgBW/日としている。\n× b 総死亡，心血管系イベントのリスクを低下させる可能性があるため，CKD患者の血清K値を4.0mEq/L以上5.5mEq/L未満に管理することが推奨されている。\n○ c 管理栄養士の介入・教育によりeGFR低下が抑制され透析導入を遅らせることができたという報告があり，介入が推奨されている。\n○ d KDOQIガイドラインでは野菜と果物の摂取量を増やすことによりNEAPを減らすことが推奨されている。\n○ e 食塩摂取制限とレニン・アンジオテンシン系阻害薬などの降圧薬は，降圧，尿蛋白減少に対して相乗的に働くことが示唆されている。'
+      },
+      {
+        id: 'jjn66-7-q4',
+        issue: 'JJN66-7',
+        topic: '特集 慢性腎臓病の食事・運動療法',
+        number: '問4',
+        type: 'multi',
+        selectCount: 3,
+        prompt: '慢性維持透析患者の食事と栄養について正しいのはどれか。3つ選べ。',
+        choices: [
+          { key: 'a', label: '平均たんぱく質摂取量は推奨値0.9～1.2g/kg/日に達していない。' },
+          { key: 'b', label: 'BMIと死亡リスクの間には逆J型の関係が見られる。' },
+          { key: 'c', label: '食塩摂取量は透析間の体重増加に関係する。' },
+          { key: 'd', label: '低栄養は血管石灰化に関係する。' },
+          { key: 'e', label: '肥満は心不全のリスクである。' }
+        ],
+        answers: ['a', 'c', 'd'],
+        explanation: '○ a 慢性維持透析患者のたんぱく質摂取量は推奨値（0.9～1.2g/kg/日）を下回っていると報告されている。\n× b 慢性維持透析患者ではBMIと死亡リスクは逆相関し，肥満が必ずしも死亡のリスク因子にはならない。\n○ c 透析間の体重増加を是正すべきは食塩摂取制限である。\n○ d 低栄養は動脈硬化のリスク因子であり，特に透析患者における低アルブミン血症はフェチュインA蛋白の減少により可溶性CPP形成過程に影響すると報告されている。\n× e 一般集団では肥満は心不全のリスクであるが，透析患者においては必ずしも心不全のリスクにはなっていない。透析患者では痩せ・るい痩が心不全のリスクとなる。'
+      },
+
+      // === 6. JJN67-1 特集 腎臓学この1年の進歩（全5問） ===
+      {
+        id: 'jjn67-1-q1',
+        issue: 'JJN67-1',
+        topic: '特集 腎臓学この1年の進歩',
+        number: '問1',
+        type: 'single',
+        selectCount: 1,
+        prompt: '透析患者が急激な低カルシウム血症を呈した際の対応として誤りはどれか。1つ選べ。',
+        choices: [
+          { key: 'a', label: '心電図検査を行う。' },
+          { key: 'b', label: '他院から骨粗鬆症治療薬が処方されていないか確認する。' },
+          { key: 'c', label: 'PTH値を測定する。' },
+          { key: 'd', label: 'カルシミメティクスを開始・増量する。' },
+          { key: 'e', label: '活性型ビタミンD製剤を開始・増量する。' }
+        ],
+        answers: ['d'],
+        explanation: '○ a 重度の低カルシウム血症ではQT時間が延長しtorsade de pointesに移行する可能性がある。\n○ b デノスマブやロモソズマブなどの骨粗鬆症治療薬は，特に腎不全患者において重度の低カルシウム血症をきたす。\n○ c PTH値の測定は低カルシウム血症の原因精査のために必要である。\n× d カルシミメティクスはPTH値とともに血清カルシウム値を低下させるため，低カルシウム血症を認める場合には決して開始・増量すべきではない。\n○ e 活性型ビタミンD製剤は血清カルシウム値を上昇させるため，低カルシウム血症の補正に使用される。'
+      },
+      {
+        id: 'jjn67-1-q2',
+        issue: 'JJN67-1',
+        topic: '特集 腎臓学この1年の進歩',
+        number: '問2',
+        type: 'single',
+        selectCount: 1,
+        prompt: '30歳の女性。10年ぶりに受けた健康診断で，血清クレアチニン1.3mg/dLの腎機能障害を指摘された。問診の結果，母親，母方叔父，母方祖母が末期腎不全と診断され血液透析を受けていたという情報が明らかになった。遺伝性腎疾患を疑う場合，最も可能性の低いものを1つ選べ。',
+        choices: [
+          { key: 'a', label: 'アルポート症候群' },
+          { key: 'b', label: 'ミトコンドリア病（MELAS）' },
+          { key: 'c', label: '常染色体顕性多発性囊胞腎（ADPKD）' },
+          { key: 'd', label: '常染色体顕性尿細管間質性腎疾患（ADTKD）' },
+          { key: 'e', label: '遺伝性ネフロン癆（NPHP1遺伝子変異によるもの）' }
+        ],
+        answers: ['e'],
+        explanation: '情報から，常染色体顕性（AD）遺伝，X連鎖遺伝，ミトコンドリア遺伝子の母系遺伝等が考えられる。\n× a COL4A5はX連鎖遺伝，COL4A3/COL4A4はADないし常染色体潜性（AR）遺伝であり可能性がある。\n× b 母系遺伝の病歴でも矛盾せず可能性がある。\n× c AD遺伝形式であり考えやすい。\n× d AD遺伝形式であり考えやすい。\n○ e NPHP1変異に伴うネフロン癆はAR遺伝形式であり，病歴から最も可能性が低い。'
+      },
+      {
+        id: 'jjn67-1-q3',
+        issue: 'JJN67-1',
+        topic: '特集 腎臓学この1年の進歩',
+        number: '問3',
+        type: 'multi',
+        selectCount: 2,
+        prompt: '薬剤性腎障害について正しいものはどれか。2つ選べ。',
+        choices: [
+          { key: 'a', label: 'プベルル酸はFanconi症候群の原因物質である。' },
+          { key: 'b', label: 'アリストロキア酸による腎障害ではネフローゼ症候群を呈しやすい。' },
+          { key: 'c', label: 'COX-2選択阻害薬はCOX-2非選択薬より急性腎障害の発症頻度は低い。' },
+          { key: 'd', label: '尿中好酸球は薬剤性腎障害の早期発見に有用な尿中バイオマーカーである。' },
+          { key: 'e', label: '被疑薬中止においても腎障害が遷延する際は，ステロイド療法を検討してもよい。' }
+        ],
+        answers: ['a', 'e'],
+        explanation: '○ a プベルル酸は近位尿細管細胞を障害するFanconi症候群の原因物質として特定された。\n× b アリストロキア酸は慢性尿細管間質線維性腎炎（Chinese herb nephropathy）の原因物質であり，ネフローゼ症候群はきたしにくい。\n× c COX-2選択阻害薬とCOX-2非選択薬は同等に急性腎障害を発症させる。\n× d 尿中好酸球は偽陰性率が高く，診断に有用なバイオマーカーとはいえない。\n○ e 「薬剤性腎障害ガイドライン2016」では，被疑薬中止においても腎障害が遷延する際はステロイド療法を検討してもよいとされている。'
+      },
+      {
+        id: 'jjn67-1-q4',
+        issue: 'JJN67-1',
+        topic: '特集 腎臓学この1年の進歩',
+        number: '問4',
+        type: 'single',
+        selectCount: 1,
+        prompt: '糖尿病性腎症（糖尿病関連腎臓病）について誤りはどれか。1つ選べ。',
+        choices: [
+          { key: 'a', label: '糖尿病症例で腎機能が低下する場合には必ずアルブミン尿が先行する。' },
+          { key: 'b', label: '我が国の新規透析導入原疾患の第一位であるが，近年はその割合は減少傾向にある。' },
+          { key: 'c', label: '一部のSGLT2阻害薬には慢性腎臓病に対する保険適用がある。' },
+          { key: 'd', label: 'レニン・アンジオテンシン系阻害薬は主に輸出細動脈の拡張を介して糸球体内圧を低下させる。' },
+          { key: 'e', label: '一部のGLP-1受容体作動薬には糖代謝の改善とともにアルブミン尿の減少が期待できる。' }
+        ],
+        answers: ['a'],
+        explanation: '× a 糖尿病ではアルブミン尿の増加が先行せずに腎機能が低下する症例も存在する。\n○ b 糖尿病性腎症は新規透析導入原疾患の第1位だが近年割合は減少傾向にある。\n○ c カナグリフロジンは2型糖尿病症例のCKDに，ダパグリフロジンとエンパグリフロジンは糖尿病・非糖尿病にかかわらずCKDに保険適用がある。\n○ d RA系阻害薬は主に輸出細動脈の拡張を介して糸球体内圧を低下させる。\n○ e FLOW試験によって，GLP-1受容体作動薬（セマグルチド）によるアルブミン尿改善を伴う腎予後改善効果が示されている。'
+      },
+      {
+        id: 'jjn67-1-q5',
+        issue: 'JJN67-1',
+        topic: '特集 腎臓学この1年の進歩',
+        number: '問5',
+        type: 'single',
+        selectCount: 1,
+        prompt: '次の設問の中で正しいものはどれか。1つ選べ。',
+        choices: [
+          { key: 'a', label: 'C3腎症は全て膜性増殖性糸球体腎炎（MPGN）の中に含まれる。' },
+          { key: 'b', label: 'M蛋白血症の高齢者において，腎生検で新鮮凍結切片を用いた蛍光免疫染色法による観察により，免疫グロブリン陰性，かつC3強陽性である場合にはC3腎症とみなして良い。' },
+          { key: 'c', label: '抗補体薬を使用する際に，推奨されるワクチン接種の施行によって肺炎球菌性肺炎，髄膜炎菌性髄膜炎の重症化は完全に予防できる。' },
+          { key: 'd', label: '現在使用可能な抗補体薬は，薬剤によって補体活性系の異なるポイントを制御する。' },
+          { key: 'e', label: '非典型溶血性尿毒症症候群（aHUS），抗好中球細胞質抗体（ANCA）関連腎炎，およびC3腎症が抗補体薬の現在の適応疾患である。' }
+        ],
+        answers: ['d'],
+        explanation: '× a C3腎症の多くはMPGNパターンをとるが，呈しない症例も一定数存在する。\n× b 高齢でM蛋白陽性の症例では，masked monotypic immunoglobulin depositsの可能性を念頭に置き，脱パラ蛍光染色による確認も検討する必要がある。\n× c ワクチン接種が行われている場合であっても重症感染例が報告されている。\n○ d 現在使用可能な抗補体薬は，薬剤によって補体活性系の異なるポイントを制御する。\n× e 2024年当時，aHUS（エクリズマブ・ラブリズマブ）とANCA関連腎炎（アバコパン）が保険収載されていたが，C3腎症の認可薬はまだなかった（その後イプタコパンが承認）。'
+      },
+
+      // === 7. JJN67-2 特集 血液疾患関連腎障害（全6問） ===
+      {
+        id: 'jjn67-2-q1',
+        issue: 'JJN67-2',
+        topic: '特集 血液疾患関連腎障害',
+        number: '問1',
+        type: 'multi',
+        selectCount: 2,
+        prompt: 'MGRS（monoclonal gammopathy of renal significance）に関して次の記述のうち正しいものはどれか。2つ選べ。',
+        choices: [
+          { key: 'a', label: 'MGUSに合併する全ての腎障害は，MGRSの腎障害の範疇に入る。' },
+          { key: 'b', label: 'MGRS関連腎病変の病型の1つに軽鎖円柱腎症がある。' },
+          { key: 'c', label: '血清の遊離軽鎖のκ/λ比の測定は，骨髄腫の診断だけではなく，治療のマーカーとしても重要であり，腎不全の有無でその基準値が異なる。' },
+          { key: 'd', label: 'MGRSの診断には腎生検が必須であり，MGRSでは全例，軽鎖染色に偏りを認める。' },
+          { key: 'e', label: 'MGRSの治療の基本はその背景にある血液増殖性疾患に対するclone-directed therapyである。' }
+        ],
+        answers: ['c', 'e'],
+        explanation: '× a MGUS＋腎障害のすべてがMGRSに入るのではなく，M蛋白に関与がある腎障害に限られる（例：MGUS＋腎硬化症は含まない）。\n× b 軽鎖円柱腎症は原則的に多発性骨髄腫（骨髄腫腎）であり，MGRSの概念から外れる。\n○ c 腎機能正常例におけるκ/λ比は0.26～1.65，腎不全時には0.37～3.1となる。\n× d M蛋白関連C3腎症やTMAでは免疫染色でM蛋白沈着やmonoclonalityを認めないことがほとんどである。\n○ e 背景にある血液増殖性疾患に対するclone-directed therapyが基本である。'
+      },
+      {
+        id: 'jjn67-2-q2',
+        issue: 'JJN67-2',
+        topic: '特集 血液疾患関連腎障害',
+        number: '問2',
+        type: 'multi',
+        selectCount: 2,
+        prompt: 'M蛋白関連腎臓病のうち正しいのはどれか。2つ選べ。',
+        choices: [
+          { key: 'a', label: '骨髄生検でMGUSの診断であるが，腎生検で円柱腎症の診断になった場合は，血液学的疾患は多発性骨髄腫となる。' },
+          { key: 'b', label: 'ALアミロイドーシスの原因の軽鎖は，lambdaよりkappaが多い。' },
+          { key: 'c', label: 'MGRSの背景疾患は，形質細胞腫のみである。' },
+          { key: 'd', label: 'Crystal light chain proximal tubulopathyの原因の軽鎖は，lambdaよりkappaが多い。' },
+          { key: 'e', label: 'M蛋白関連腎臓病の腎生検の蛍光抗体法による軽鎖の検出は，プロナーゼ処理のパラフィン切片より凍結切片の方が感度がよい。' }
+        ],
+        answers: ['a', 'd'],
+        explanation: '○ a 腎病理診断で軽鎖円柱腎症（CN）の存在が確認された場合は多発性骨髄腫（MM）の診断となる。\n× b ALアミロイドーシスはλ鎖への偏りが多い。\n× c MGRSの背景疾患は形質細胞クローンだけでなくB細胞・リンパ形質細胞クローンもある。\n○ d Crystal LCPTはκ鎖が優位である。\n× e LCPTやCIN、masked depositなどでは凍結切片よりプロナーゼ処理後のパラフィン切片を用いたIFのほうが感度が高い。'
+      },
+      {
+        id: 'jjn67-2-q3',
+        issue: 'JJN67-2',
+        topic: '特集 血液疾患関連腎障害',
+        number: '問3',
+        type: 'multi',
+        selectCount: 2,
+        prompt: '血液疾患関連腎障害に関する次の記述のうち，誤りはどれか。2つ選べ。',
+        choices: [
+          { key: 'a', label: 'Lysozyme関連腎症は，慢性骨髄単球性白血病患者における腎障害の原因にはならない。' },
+          { key: 'b', label: 'Lysozyme関連腎症は，Lysozymeが近位尿細管で多量に再吸収され，尿細管上皮細胞内のリソソームに過剰に蓄積することで発症する。' },
+          { key: 'c', label: 'Lysozyme関連腎症では，Congo red染色で近位尿細管にサーモンピンクの染色性を認める。' },
+          { key: 'd', label: 'Crystalglobulin-induced nephropathyではネフローゼ症候群と皮膚症状を呈することが多い。' },
+          { key: 'e', label: 'Crystalglobulin-induced nephropathyでは小葉間動脈にフィブリノイド壊死を伴う血管炎病変を呈することがある。' }
+        ],
+        answers: ['a', 'd'],
+        explanation: '× a Lysozyme関連腎症（LyN）は，慢性骨髄単球性白血病（CMML）における腎障害の稀な原因であり，原疾患としてCMMLが最多である。\n○ b 過剰なLysozymeが近位尿細管で多量に再吸収されリソソームに蓄積することで近位尿細管障害を呈する。\n○ c Congo red染色でアップルグリーンの複屈折は生じないが，サーモンピンクの染色性を認める。\n× d Crystalglobulin-induced nephropathy（CIN）の典型的な臨床症状は重度のAKIと皮膚症状であり，ネフローゼ症候群が主体ではない。\n○ e 小葉間動脈にフィブリノイド壊死を伴う血管炎病変を呈することがある。'
+      },
+      {
+        id: 'jjn67-2-q4',
+        issue: 'JJN67-2',
+        topic: '特集 血液疾患関連腎障害',
+        number: '問4',
+        type: 'multi',
+        selectCount: 2,
+        prompt: '血液疾患関連腎障害の病理所見に関する次の記述のうち，誤りはどれか。2つ選べ。',
+        choices: [
+          { key: 'a', label: 'Fibrillary glomerulonephritisの診断には，DnaJ Heat Shock Protein Family（Hsp40）Member B9（DNAJB9）の免疫染色が有用である。' },
+          { key: 'b', label: 'Monoclonal immunoglobulin deposition diseaseが光学顕微鏡所見においてMPGN様に見られることは稀である。' },
+          { key: 'c', label: 'Monoclonal immunoglobulin deposition diseaseは糖尿病性腎症と類似した腎病理所見を呈する。' },
+          { key: 'd', label: 'Light chain proximal tubulopathyでは，近位尿細管上皮細胞に結晶性沈着物を認めないことがある。' },
+          { key: 'e', label: 'Proliferative glomerulonephritis with monoclonal immunoglobulin depositsは，腎病理所見において単クローン性免疫グロブリンの沈着が糸球体だけでなく，ボウマン囊や尿細管にも広範に認められる。' }
+        ],
+        answers: ['b', 'e'],
+        explanation: '○ a FGNの診断にはDNAJB9免疫染色が感度・特異度ともに極めて高く有用である。\n× b MIDDでは結節性糸球体硬化症とともにMPGNパターンを呈することが代表的であり稀ではない。\n○ c MIDDは結節性糸球体硬化症の像を呈し糖尿病性腎症に類似する。\n○ d LCPTには結晶性だけでなく非結晶性LCPTも存在する。\n× e PGNMIDでは単クローン性免疫グロブリンの沈着は糸球体に限局している（ボウマン囊やTBMに広範に沈着するのはMIDD）。'
+      },
+      {
+        id: 'jjn67-2-q5',
+        issue: 'JJN67-2',
+        topic: '特集 血液疾患関連腎障害',
+        number: '問5',
+        type: 'multi',
+        selectCount: 2,
+        prompt: '血液悪性腫瘍の治療に伴う腎障害に関する次の記述のうち，正しいものはどれか。2つ選べ。',
+        choices: [
+          { key: 'a', label: '臍帯血移植は骨髄移植と比べGVHDが起こりやすく，移植関連血栓性微小血管症（TA-TMA）の頻度が高い。' },
+          { key: 'b', label: '造血幹細胞移植後の膜性腎症は，GVHDとしての免疫抑制療法で寛解が期待される。' },
+          { key: 'c', label: 'TA-TMAに対し，血漿交換療法の有効性が示されている。' },
+          { key: 'd', label: 'BCR-ABL阻害薬による腎障害は，腎臓でのBCR-ABL融合遺伝子発現を抑制するために起こる。' },
+          { key: 'e', label: 'マルチキナーゼ阻害薬による蛋白尿は可逆的であり，投与の中止によって軽快し得る。' }
+        ],
+        answers: ['b', 'e'],
+        explanation: '× a 臍帯血移植はGVHDが起こりづらいことが特徴である。\n○ b 造血幹細胞移植後の膜性腎症は慢性GVHDの一表現型と考えられ，免疫抑制療法の強化によって寛解が期待される。\n× c TA-TMAに対し血漿交換療法の有効性は示されておらず，近年はエクリズマブの有効性が報告されている。\n× d 腎臓にはBCR-ABLは発現しておらず，VEGFRやPDGFRなど他のキナーゼを阻害することで腎障害が生じる。\n○ e 蛋白尿はマルチキナーゼ阻害薬の投与中止により軽快する（ただし長期間持続することもある）。'
+      },
+      {
+        id: 'jjn67-2-q6',
+        issue: 'JJN67-2',
+        topic: '特集 血液疾患関連腎障害',
+        number: '問6',
+        type: 'multi',
+        selectCount: 2,
+        prompt: 'MGRS（monoclonal gammopathy of renal significance）に関する次の記述のうち，誤りはどれか。2つ選べ。',
+        choices: [
+          { key: 'a', label: 'ALアミロイドーシスが最多の病型である。' },
+          { key: 'b', label: '若年ALアミロイドーシスの標準治療は自家移植である。' },
+          { key: 'c', label: 'MGRSを示唆する所見として，尿蛋白，顕微鏡的血尿，遊離軽鎖異常がある。' },
+          { key: 'd', label: 'MGRSの治療は異常形質細胞に対する薬物療法と腎障害に対する支持療法に大別される。' },
+          { key: 'e', label: 'ALアミロイドーシスに対する薬物療法は，すでに沈着しているアミロイド蛋白を除去することが主目的である。' }
+        ],
+        answers: ['b', 'e'],
+        explanation: '○ a ALアミロイドーシスが最多（43.8%）の病型である。\n× b 現在の標準治療は移植適格性によらずDARA-CVD療法が第一選択である。\n○ c 尿蛋白1.5g/日以上，顕微鏡的血尿，遊離軽鎖比異常がMGRSを示唆する。\n○ d 異常形質細胞に対する薬物療法と腎障害に対する支持療法に大別される。\n× e 従来の薬物療法は今後新たに沈着するアミロイド蛋白を減少させることが主目的であり，すでに沈着している蛋白の除去効果は限定的である。'
+      },
+
+      // === 8. JJN67-3 特集 CKD対策の現在地（全4問） ===
+      {
+        id: 'jjn67-3-q1',
+        issue: 'JJN67-3',
+        topic: '特集 CKD対策の現在地',
+        number: '問1',
+        type: 'multi',
+        selectCount: 2,
+        prompt: 'わが国におけるCKDの現状およびCKD対策に関する記載として，正しいのはどれか。2つ選べ。',
+        choices: [
+          { key: 'a', label: '2024年時点でのCKD患者数は約2,000万人，成人5人におよそ1人である。' },
+          { key: 'b', label: '新規透析導入患者数は増加が続いている。' },
+          { key: 'c', label: 'カルテの電子化が進んだ現代において，紙ベースのCKD連携紹介状様式は不要である。' },
+          { key: 'd', label: 'CKD対策における紹介基準は全国で統一を図るべきである。' },
+          { key: 'e', label: '特異的治療が可能な疾患の診断に繋げることを早期紹介の重要な目的として周知する必要がある。' }
+        ],
+        answers: ['a', 'e'],
+        explanation: '○ a 正しい。\n× b 直近3年間は減少が続いており，2023年は38,764人と4万人を下回っている。\n× c 紙ベースの独自紹介状様式を配布すること自体の意義は存在する。\n× d 各地域ごとの医療体制・行政環境に合わせた基準を設けることが重要である。\n○ e 特異的治療が可能な疾患の診断に繋げることを早期紹介の重要な目的として周知する必要がある。'
+      },
+      {
+        id: 'jjn67-3-q2',
+        issue: 'JJN67-3',
+        topic: '特集 CKD対策の現在地',
+        number: '問2',
+        type: 'single',
+        selectCount: 1,
+        prompt: 'かかりつけ医における慢性腎臓病連携に関して次の記述のうち正しいものを1つ選べ。',
+        choices: [
+          { key: 'a', label: '「かかりつけ医から腎臓専門医・専門医療機関への紹介基準」では，CKD診断に必要なeGFR値および蛋白尿もしくはアルブミン尿の値により，紹介基準が決められている。' },
+          { key: 'b', label: '「かかりつけ医から腎臓専門医・専門医療機関への紹介基準」では，CKD重症度分類における最もハイリスクな赤のステージに該当する患者のみが，「原則紹介する」ことが推奨されている。' },
+          { key: 'c', label: '慢性腎臓病透析予防指導管理料の算定対象患者には糖尿病患者や現に透析療法を行っている患者は含まれない。' },
+          { key: 'd', label: '行政における慢性腎臓病重症化予防事業とは，市民を対象に，健康診断の結果を用いハイリスク患者の抽出を行い，保健指導を実施することであり，医師会との連携や受診勧奨はこの事業には含まれない。' },
+          { key: 'e', label: '令和5年3月厚生労働省から示された「電子版お薬手帳ガイドライン」において，eGFR値の記載は必須項目となっている。' }
+        ],
+        answers: ['c'],
+        explanation: '× a 紹介基準では一部「血尿」の有無も関係している。\n× b 2番目にハイリスクとされる橙色に該当する患者も原則紹介としている。\n○ c 記載の通り。糖尿病患者には別に「糖尿病透析予防指導管理料」が設定されている。\n× d 保健指導のみならず適切な受診勧奨や地域医師会との密接な連携が重要である。\n× e 電子版お薬手帳において現時点ではeGFR値記載は必須項目とはなっていない。'
+      },
+      {
+        id: 'jjn67-3-q3',
+        issue: 'JJN67-3',
+        topic: '特集 CKD対策の現在地',
+        number: '問3',
+        type: 'multi',
+        selectCount: 2,
+        prompt: '多職種連携による慢性腎臓病ケアに関する次の記述のうち誤りはどれか。2つ選べ。',
+        choices: [
+          { key: 'a', label: '薬剤師は腎臓病療養指導士取得の対象職種である。' },
+          { key: 'b', label: '慢性腎臓病透析予防指導管理料は月に2回まで算定可能である。' },
+          { key: 'c', label: '糖尿病透析予防指導管理料の算定の対象は糖尿病性腎症第1期の患者も含まれる。' },
+          { key: 'd', label: '慢性腎臓病透析予防指導管理料の算定のためには，看護師による介入は必須である。' },
+          { key: 'e', label: '成人の保存期CKDに対する多職種による教育的介入により，腎機能低下抑制効果が期待できる。' }
+        ],
+        answers: ['b', 'c'],
+        explanation: '○ a 対象職種は看護師（保健師），管理栄養士，薬剤師である。\n× b 慢性腎臓病透析予防指導管理料は月1回に限り算定可能である。\n× c 糖尿病透析予防指導管理料の算定対象は糖尿病性腎症第2期以上の患者である。\n○ d 医師，看護師または保健師及び管理栄養士等が共同して必要な指導を行った場合に算定できる。\n○ e 多職種による教育的介入は腎機能低下抑制効果および心血管イベント発生減少をもたらす可能性がある。'
+      },
+      {
+        id: 'jjn67-3-q4',
+        issue: 'JJN67-3',
+        topic: '特集 CKD対策の現在地',
+        number: '問4',
+        type: 'combo',
+        selectCount: 1,
+        prompt: '腎移植後患者の妊娠・出産について正しい組み合せはどれか。（※学会誌原本の設問見出し記載通り。選択肢は日本の透析患者統計に関する記述）\n1．2018年「腎疾患対策検討会報告書」で示された年間新規透析導入患者数の成果目標は既に達成できた。\n2．透析患者総数は増加の一途をたどっている。\n3．慢性糸球体腎炎を原疾患とする透析導入患者では，生検等により確認された原疾患の割合が年々増加している。\n4．透析導入患者では，男女とも肥満者（日本肥満学会の基準で定義されるbody mass index（BMI）が25 kg/m2以上）の割合が年々増加している。\n5．透析導入患者の過半数は，透析導入された年のうちに死亡する。',
+        choices: [
+          { key: 'a', label: '（1.2）' },
+          { key: 'b', label: '（1.5）' },
+          { key: 'c', label: '（2.3）' },
+          { key: 'd', label: '（3.4）' },
+          { key: 'e', label: '（4.5）' }
+        ],
+        answers: ['d'],
+        explanation: '× 1 2028年までに年間新規透析導入患者数を3万5千人以下にするKPIは未達成である（2023年施設調査38,764人）。\n× 2 2022年末調査で初めて前年より減少し，近年は減少が続いている。\n○ 3 慢性糸球体腎炎の透析導入患者における腎生検割合は2006年の8%から2023年には男女とも16%へ増加している。\n○ 4 透析導入患者では男女ともBMI 25kg/m2以上の肥満者割合が年々増加している。\n× 5 2023年の透析導入患者の導入年死亡割合は男女とも7%であった。'
+      },
+
+      // === 9. JJN67-5 特集 CKD・DKDの新規治療法（全5問） ===
+      {
+        id: 'jjn67-5-q1',
+        issue: 'JJN67-5',
+        topic: '特集 CKD・DKDの新規治療法',
+        number: '問1',
+        type: 'combo',
+        selectCount: 1,
+        prompt: 'ナトリウム・グルコース共輸送体-2（sodium glucose co-transporter2：SGLT2）阻害薬の慢性腎臓病（chronic kidney disease：CKD）・糖尿病関連腎臓病（diabetic kidney disease：DKD）に対する治療効果に関する記述のうち，正しい組合わせはどれか。1つ選べ。\n1．CKDにおけるSGLT2阻害薬のchronic推算糸球体濾過量（estimated glomerular filtration rate：eGFR）スロープ低下抑制効果は，尿アルブミンの程度によらず一貫して認められる。\n2．SGLT2阻害薬，グルカゴン様ペプチド-1（glucagon-like peptide-1：GLP-1）受容体作動薬，非ステロイド型ミネラルコルチコイド受容体（mineralocorticoid receptor：MR）拮抗薬の3剤併用療法によるCKD進行のリスク減少は約30%である。\n3．『CKD診療ガイド2024』では，eGFR 15mL/分/1.73m2未満の患者でもSGLT2阻害薬の投与を新規に開始することが推奨されている。\n4．SGLT2阻害薬は尿路感染症や性器真菌感染症のリスクを増加させるが，全感染症による入院のリスクも有意に増加させる。\n5．SGLT2阻害薬は，赤血球造血を亢進させることが貧血改善の機序として知られている。',
+        choices: [
+          { key: 'a', label: '（1.2）' },
+          { key: 'b', label: '（1.5）' },
+          { key: 'c', label: '（2.3）' },
+          { key: 'd', label: '（3.4）' },
+          { key: 'e', label: '（4.5）' }
+        ],
+        answers: ['b'],
+        explanation: '○ 1 EMPA-KIDNEY試験では，エンパグリフロジン群のeGFRスロープの改善が尿アルブミンの程度によらず一貫して認められている。\n× 2 3剤併用療法によるCKD進行リスク減少は約58%（HR 0.42）であり，30%より大きい。\n× 3 『CKD診療ガイド2024』では，eGFR 15mL/分/1.73m2未満では新規に開始すべきではないとされている。継続投与の場合は副作用に注意しながら継続可能である。\n× 4 SGLT2阻害薬は尿路感染症や性器真菌感染症のリスクを上昇させるが，全感染症による入院リスクは増加させない（むしろ14%低下）。\n○ 5 SGLT2阻害薬は近位尿細管の炎症・酸化ストレス軽減，EPO産生能回復，ヘプシジン産生抑制などにより赤血球造血を亢進させ貧血を改善する。'
+      },
+      {
+        id: 'jjn67-5-q2',
+        issue: 'JJN67-5',
+        topic: '特集 CKD・DKDの新規治療法',
+        number: '問2',
+        type: 'multi',
+        selectCount: 2,
+        prompt: '非ステロイド型ミネラルコルチコイド受容体（mineralocorticoid receptor：MR）拮抗薬に関する次の記述のうち，誤りはどれか。2つ選べ。',
+        choices: [
+          { key: '1', label: '非ステロイド型MR拮抗薬は，MRに対する選択性が高く，性ホルモン受容体への非特異的作用が少ない。' },
+          { key: '2', label: 'フィネレノンは，MRに選択的に結合するだけでなく，転写補助因子の動員を阻害することで病的遺伝子発現を抑制する。' },
+          { key: '3', label: 'エサキセレノンとフィネレノンは，いずれも高血圧症と2型糖尿病合併CKDに対して承認されている。' },
+          { key: '4', label: '非ステロイド型MR拮抗薬は，ナトリウム再吸収を促進し，利尿作用を通じて心腎保護を発揮する。' },
+          { key: '5', label: '非ステロイド型MR拮抗薬は，心臓と腎臓にほぼ均等に分布する一方，ステロイド型は腎臓に優位に分布する。このため，非ステロイド型は集合管MRへの作用が相対的に抑制されることで，高カリウム血症のリスクが低くなると報告されている。' }
+        ],
+        answers: ['3', '4'],
+        explanation: '○ 1 非ステロイド型MR拮抗薬はステロイド骨格をもたず，性ホルモン受容体への非特異的作用が少ない。\n○ 2 フィネレノンは転写補助因子（SRC-1など）の動員を阻害し病的遺伝子発現を抑制する。\n× 3 現時点で2型糖尿病合併CKDに対する適応を有するのはフィネレノンのみであり，エサキセレノンは高血圧の適応に限られる。\n× 4 非ステロイド型MR拮抗薬はナトリウム再吸収を抑制するが，利尿作用よりも炎症・線維化の抑制を通じた心腎保護が主な作用機序とされる。\n○ 5 心臓と腎臓におおむね均等に分布し，集合管MRへの作用が相対的に抑えられることで高カリウム血症のリスクが低い。'
+      },
+      {
+        id: 'jjn67-5-q3',
+        issue: 'JJN67-5',
+        topic: '特集 CKD・DKDの新規治療法',
+        number: '問3',
+        type: 'combo',
+        selectCount: 1,
+        prompt: 'アンジオテンシン受容体ネプリライシン阻害薬（angiotensin receptor neprilysin inhibitor：ARNI）・GLP-1受容体作動薬に関する次の記述のうち，正しい組合わせはどれか。1つ選べ。\n1．ネプリライシンはジペプチジルペプチダーゼ-4（dipeptidyl peptidase-4：DPP-4）を分解する。\n2．ARNIはアンジオテンシン受容体拮抗薬（angiotensin receptor blocker：ARB）と比較して，強い降圧効果を示すことが報告されている。\n3．ARNIは腎血流量を増加させることが報告されている。\n4．ARNI投与により，投与当初は血中脳性ナトリウム利尿ペプチド（brain natriuretic peptide：BNP）濃度が低下する。\n5．GLP-1受容体作動薬に関して，狭義の腎アウトカムであるeGFR50%の低下，末期腎不全，腎死，心血管死亡の複合エンドポイントを改善させた報告はない。',
+        choices: [
+          { key: 'a', label: '（1.2）' },
+          { key: 'b', label: '（1.5）' },
+          { key: 'c', label: '（2.3）' },
+          { key: 'd', label: '（3.4）' },
+          { key: 'e', label: '（4.5）' }
+        ],
+        answers: ['c'],
+        explanation: '× 1 ネプリライシンはナトリウム利尿ペプチドなどを分解するが，DPP-4を分解しない。\n○ 2 ARNIはバルサルタンよりも強い降圧効果をもつことが報告されている。\n○ 3 ARNIはナトリウム利尿ペプチドの増加を介して腎血流量を増加させることが報告されている。\n× 4 ARNI投与によりBNP分解を抑制し，投与当初はBNP血中濃度が増加する。\n× 5 FLOW試験において，セマグルチドはeGFR 50%の低下，末期腎不全，腎死，心血管死亡の複合エンドポイントを改善させた。'
+      },
+      {
+        id: 'jjn67-5-q4',
+        issue: 'JJN67-5',
+        topic: '特集 CKD・DKDの新規治療法',
+        number: '問4',
+        type: 'multi',
+        selectCount: 2,
+        prompt: '腎とミトコンドリアの関連に関する次の記述のうち，誤りはどれか。2つ選べ。',
+        choices: [
+          { key: '1', label: 'ミトコンドリアは，生体エネルギーであるアデノシン三リン酸（adenosine triphosphate：ATP）の産生を行うとともに，活性酸素種（reactive oxygen species：ROS）の制御，細胞死（アポトーシス，ネクローシス，フェロトーシス）の制御など，多岐にわたる役割を担っている。' },
+          { key: '2', label: 'mitochondrial quality control（ミトコンドリア品質管理）はmitochondrial dynamics（ミトコンドリアの融合・分裂），mitophagy（マイトファジー），biogenesis（ミトコンドリア新生）といった一連の統合的な調節機構であり，腎疾患進行に関与する可能性がある。' },
+          { key: '3', label: '遺伝性腎疾患であるミトコンドリア腎症は多様な臨床像を示し，巣状分節性糸球体硬化症から蛋白尿を呈する場合や，尿細管機能障害からBartter症候群やGitelman症候群を呈する場合もある。' },
+          { key: '4', label: '遺伝性腎疾患であるミトコンドリア腎症は，ミトコンドリアDNAのみの病的バリアントによって発症する母系遺伝の疾患である。' },
+          { key: '5', label: '腎臓のミトコンドリアは他臓器のミトコンドリアに比して，ATP産生の過程で産生される活性酸素種（ROS）が少ない。' }
+        ],
+        answers: ['4', '5'],
+        explanation: '○ 1 ミトコンドリア機能は多岐にわたり腎疾患の病態にも深くかかわる。\n○ 2 問題に記載したとおり。\n○ 3 ミトコンドリア腎症の臨床像や病理像は多岐にわたる。\n× 4 ミトコンドリア腎症はmtDNAだけでなく核DNA（nDNA）の遺伝子上の病的バリアントを原因としても発症する。\n× 5 腎においてもミトコンドリアはATP産生の過程でROSを産生し，その産生過剰は腎疾患の病態と関連がある。'
+      },
+      {
+        id: 'jjn67-5-q5',
+        issue: 'JJN67-5',
+        topic: '特集 CKD・DKDの新規治療法',
+        number: '問5',
+        type: 'combo',
+        selectCount: 1,
+        prompt: '腎臓領域におけるエンドセリンに関する次の記述のうち，正しい組合わせはどれか。1つ選べ。\n1．エンドセリンは2つの受容体が存在するが，利尿作用は主にA受容体が担っている。\n2．SONAR試験でエンドセリン受容体拮抗薬の糖尿病関連腎臓病に対する腎保護効果が確認された。\n3．PROTECT試験でエンドセリン受容体拮抗薬とレニン-アンジオテンシン-アルドステロン系（renin-angiotensin-aldosterone system：RAAS）阻害薬の合剤であるsparsentanのIgA腎症に対する腎保護効果が示された。\n4．選択的エンドセリン受容体拮抗薬を使用すれば，腎疾患が存在しても浮腫は発症しづらい。\n5．腎臓のエンドセリンA受容体は，集合管に多く分布する。',
+        choices: [
+          { key: 'a', label: '（1.2）' },
+          { key: 'b', label: '（1.5）' },
+          { key: 'c', label: '（2.3）' },
+          { key: 'd', label: '（3.4）' },
+          { key: 'e', label: '（4.5）' }
+        ],
+        answers: ['c'],
+        explanation: '× 1 利尿作用は主にB受容体が担っており，遠位尿細管や集合管に多く分布する。\n○ 2 SONAR試験でDKDにおいてエンドセリン受容体拮抗薬（アトラセンタン）の腎保護効果が示された。\n○ 3 PROTECT試験でsparsentanのIgA腎症に対する腎保護効果が示されFDAに承認された。\n× 4 選択的エンドセリン受容体拮抗薬でも浮腫の発症を増大させた。\n× 5 腎臓ではエンドセリンA受容体は輸入細動脈や上皮細胞，メサンギウム細胞に多く分布している。'
+      },
+
+      // === 10. JJN67-7 特集 補体関連腎疾患（全6問） ===
+      {
+        id: 'jjn67-7-q1',
+        issue: 'JJN67-7',
+        topic: '特集 補体関連腎疾患',
+        number: '問1',
+        type: 'multi',
+        selectCount: 2,
+        prompt: '次のC3腎症に関する記述のうち，正しいのはどれか。正しいものを2つ選べ。',
+        choices: [
+          { key: 'a', label: 'Dense deposit disease（DDD）とC3腎症を診断するためには電子顕微鏡所見が必須である。' },
+          { key: 'b', label: 'C3腎症の光学顕微鏡における形態学的な病理所見は膜性増殖性糸球体腎炎（Membranoproliferative glomerulonephritis：MPGN）に限られる。' },
+          { key: 'c', label: 'C3腎症では，血中C3濃度が正常かつC4濃度が低下する場合が多い。' },
+          { key: 'd', label: '現在使用されている抗補体薬の標的分子は全て同じというわけではない。' },
+          { key: 'e', label: '全ての抗補体薬について，使用する際に髄膜炎菌ワクチン接種を必要とする。' }
+        ],
+        answers: ['a', 'd'],
+        explanation: '○ a DDDとC3腎炎の鑑別・診断には電子顕微鏡所見が必須である。\n× b C3腎症は光学顕微鏡下観察でMPGNパターンをとることが多いが，とらない場合もある。\n× c 血中C3濃度の低下を伴う場合が多いが，血中C4濃度は低下していないことが多い。\n○ d 抗補体薬はC5，C3，B因子，C5a受容体など標的分子が異なる。\n× e C5a受容体拮抗薬であるアバコパンは補体の終末経路活性を妨げないため，髄膜炎菌ワクチン接種は必須ではない。'
+      },
+      {
+        id: 'jjn67-7-q2',
+        issue: 'JJN67-7',
+        topic: '特集 補体関連腎疾患',
+        number: '問2',
+        type: 'single',
+        selectCount: 1,
+        prompt: '最新の抗補体療法に関する記述として，正しいものを1つ選べ。',
+        choices: [
+          { key: 'a', label: 'エクリズマブは，C5補体蛋白を標的とするモノクローナル抗体であり，3つの主要な補体経路の初期段階を直接的に阻害する。' },
+          { key: 'b', label: 'ラブリズマブの半減期がエクリズマブと比較して延長されているのは，分子の完全なヒト化とPEG化によるものである。' },
+          { key: 'c', label: 'イプタコパンは，補体因子B（Factor B）を阻害する小分子であり，代替経路のC3およびC5コンベルターゼの形成と下流代謝物の生成を阻害する。' },
+          { key: 'd', label: 'ペグセタコプランは，C3補体成分を標的とすることで，主に古典経路とレクチン経路の活性化を抑制する。' },
+          { key: 'e', label: 'アバコパンは，C5a受容体（C5aR）に選択的に結合することで，終末補体複合体（MAC）の形成を直接的に阻害する。' }
+        ],
+        answers: ['c'],
+        explanation: '× a エクリズマブはC5補体蛋白を標的とし，補体経路の終末段階に作用する。\n× b ラブリズマブの半減期延長はpH6.0でのC5解離増加とFcRn親和性向上のアミノ酸置換によるものであり，完全ヒト化やPEG化ではない。\n○ c イプタコパンは経口小分子でFactor Bを選択的に阻害し，代替経路のC3・C5コンベルターゼ活性をブロックする。\n× d ペグセタコプランはC3/C3bを標的とし，3つの補体経路すべての活性化をほぼ完全に抑制する。\n× e アバコパンはC5aRに結合して好中球活性化を減少させるが，MACの形成を直接的に阻害しない。'
+      },
+      {
+        id: 'jjn67-7-q3',
+        issue: 'JJN67-7',
+        topic: '特集 補体関連腎疾患',
+        number: '問3',
+        type: 'multi',
+        selectCount: 2,
+        prompt: 'IgA腎症と補体経路に関して正しいのはどれか。正しいものを2つ選べ。',
+        choices: [
+          { key: 'a', label: 'IgA腎症の腎組織ではC1q沈着が高頻度に認められる。' },
+          { key: 'b', label: '糸球体C4d沈着は腎予後不良と関連する。' },
+          { key: 'c', label: 'properdinは第二経路を抑制する補体因子である。' },
+          { key: 'd', label: '補体因子H関連タンパク質（FHR1/3）の遺伝的欠失はIgA腎症発症に対して抑制的に働く。' },
+          { key: 'e', label: 'RavulizumabはC3阻害薬である。' }
+        ],
+        answers: ['b', 'd'],
+        explanation: '× a IgA腎症ではメサンギウムにIgAとC3が優位に沈着し，C1q沈着は通常認められないか乏しい。\n○ b 糸球体C4d沈着はレクチン経路活性化の指標であり，腎予後不良と関連する。\n× c properdinは第二経路のC3bBbを安定化させ，活性化を促進する正の調節因子である。\n○ d CFHR1とCFHR3遺伝子の欠失は，第二経路の活性抑制を促進しIgA腎症発症に抑制的に働く。\n× e ラブリズマブは補体C5阻害薬である。'
+      },
+      {
+        id: 'jjn67-7-q4',
+        issue: 'JJN67-7',
+        topic: '特集 補体関連腎疾患',
+        number: '問4',
+        type: 'combo',
+        selectCount: 1,
+        prompt: 'ANCA関連血管炎と抗C5a拮抗薬に関する次の記述のうち，誤った選択肢の組み合わせを1つ選べ。\n1．ANCA関連糸球体腎炎の病理所見として間質の炎症は認めない。\n2．ANCA関連血管炎では補体系の古典経路が関与する。\n3．C5aは強力な好中球遊走因子である。\n4．ANCA関連血管炎の標準寛解導入治療は，グルココルチコイドと免疫抑制薬の併用である。\n5．抗C5a拮抗薬を使用すればグルココルチコイドなしで寛解導入可能である。',
+        choices: [
+          { key: 'a', label: '（1.2.3）' },
+          { key: 'b', label: '（1.2.5）' },
+          { key: 'c', label: '（1.4.5）' },
+          { key: 'd', label: '（2.3.4）' },
+          { key: 'e', label: '（3.4.5）' }
+        ],
+        answers: ['b'],
+        explanation: '× 1 ボウマン囊断裂による間質への炎症波及や傍尿細管毛細血管炎からの間質炎症が認められる。\n× 2 ANCA関連血管炎では補体副経路が関与する（古典経路はSLEなど）。\n○ 3 C5aは強力な好中球遊走因子であり血管炎症の継続に寄与する。\n○ 4 標準寛解導入治療はグルココルチコイドと免疫抑制薬（CYまたはRTX）の併用である。\n× 5 ADVOCATE試験でもアバコパン群で初期に一定量のGC使用が許容されており，GCなしでの寛解導入の有効性を示すエビデンスはない。'
+      },
+      {
+        id: 'jjn67-7-q5',
+        issue: 'JJN67-7',
+        topic: '特集 補体関連腎疾患',
+        number: '問5',
+        type: 'single',
+        selectCount: 1,
+        prompt: 'M蛋白関連C3腎症に関する次の記述のうち，誤りはどれか。誤りを1つ選べ。',
+        choices: [
+          { key: 'a', label: '意義不明の腎症を伴う単クローン性免疫グロブリン血症（MGRS）は，悪性腫瘍の診断基準は満たさないものの，モノクローナル免疫グロブリンが原因で腎臓に臓器障害が起きている状態である。' },
+          { key: 'b', label: 'MGRSの正確な診断には腎生検が不可欠であり，血清・尿の電気泳動や遊離軽鎖分析，骨髄生検などと併せて総合的に評価する。' },
+          { key: 'c', label: 'MGRSでは，単クローン性免疫グロブリンが，腎臓に沈着したり，結晶化したり，補体経路を活性化したりすることで腎障害を引き起こす。' },
+          { key: 'd', label: 'M蛋白関連C3腎症では，腎組織の免疫染色で糸球体に免疫グロブリンの強陽性を認める。' },
+          { key: 'e', label: 'M蛋白関連C3腎症の一部の症例では，通常の検査では見逃される「マスクされたモノクローナル沈着」を伴う場合があり，正確な診断のためには，プロテアーゼ消化処理による免疫染色が必要になることがある。' }
+        ],
+        answers: ['d'],
+        explanation: '○ a 2017年IKMGコンセンサス会議の定義の通りである。\n○ b MGRSの診断には腎生検および電気泳動・遊離軽鎖分析・骨髄生検などの総合評価が不可欠である。\n○ c 単クローン性免疫グロブリンの沈着・結晶化・補体経路活性化など多様な機序で腎障害を引き起こす。\n× d M蛋白関連C3腎症はM蛋白が間接的に補体第二経路を活性化させて生じるため，腎組織に有意な免疫グロブリン沈着は認めない（C3優位）。\n○ e マスクされたモノクローナル沈着を見分けるため，パラフィン組織のプロテアーゼ消化処理によるIFが必要になることがある。'
+      },
+      {
+        id: 'jjn67-7-q6',
+        issue: 'JJN67-7',
+        topic: '特集 補体関連腎疾患',
+        number: '問6',
+        type: 'combo',
+        selectCount: 1,
+        prompt: '次の抗補体薬の開発に関する記述のうち正しい組み合わせはどれか。正しい組み合わせを1つ選べ。\n1．古典経路は生体内で常時活性化されている。\n2．第二経路は補体経路の活性化の大部分を担う。\n3．抗補体薬で治療中の患者は4価の髄膜炎菌ワクチンの接種後も，侵襲性髄膜炎菌感染症のリスクがある。\n4．C3を抑制する作用がある抗補体薬の投与開始前に4価髄膜炎菌ワクチンを接種する。\n5．抗C5モノクローナル抗体で治療中の患者は侵襲性髄膜炎菌感染症のリスクが約100倍になる。',
+        choices: [
+          { key: 'a', label: '（1.2.3）' },
+          { key: 'b', label: '（1.2.5）' },
+          { key: 'c', label: '（1.4.5）' },
+          { key: 'd', label: '（2.3.4）' },
+          { key: 'e', label: '（3.4.5）' }
+        ],
+        answers: ['d'],
+        explanation: '× 1 恒常的に軽度の活性化状態が維持されているのは補体第二経路である。古典経路は常時活性化されているわけではない。\n○ 2 第二経路は補体経路の活性化の90%以上を担っている。\n○ 3 4価ワクチン接種後もA,C,W,Y以外の血清型やB型の髄膜炎菌感染症リスクが高いままである。\n○ 4 イプタコパンやペグセタコプランなどの投与開始前に4価髄膜炎菌ワクチンを接種する。\n× 5 抗C5モノクローナル抗体で治療中の患者は侵襲性髄膜炎菌感染症のリスクが2000倍以上になる。'
+      },
+
+      // === 11. JJN67-8 特集 遺伝性腎疾患における最新トピックス（全6問） ===
+      {
+        id: 'jjn67-8-q1',
+        issue: 'JJN67-8',
+        topic: '特集 遺伝性腎疾患における最新トピックス',
+        number: '問1',
+        type: 'single',
+        selectCount: 1,
+        prompt: '28歳男性。蛋白尿と多数の尿中赤血球を認め，血清Cr 1.80mg/dLであった。腎生検の結果，糸球体血管基底膜の菲薄化やlamination（層化）を認め，免疫染色にてIgA沈着は陰性であった。軽度の難聴を自覚している。58歳の母親は尿蛋白2＋尿潜血3＋，血清Cr 0.92mg/dLであった。この家系でみられる症状が同一遺伝子変異に起因するとき，この男性に女児が生まれた場合に本症が遺伝する確率を次から選べ。',
+        choices: [
+          { key: 'a', label: '0%' },
+          { key: 'b', label: '25%' },
+          { key: 'c', label: '50%' },
+          { key: 'd', label: '75%' },
+          { key: 'e', label: '100%' }
+        ],
+        answers: ['e'],
+        explanation: '母親の症状は男性に比し軽度で，病歴，腎病理所見からCOL4A5遺伝子の異常によるX連鎖アルポート症候群と考えられる。X連鎖遺伝であり男性の子に遺伝する確率は，女児であった場合100%，男児であった場合には0%となる。'
+      },
+      {
+        id: 'jjn67-8-q2',
+        issue: 'JJN67-8',
+        topic: '特集 遺伝性腎疾患における最新トピックス',
+        number: '問2',
+        type: 'single',
+        selectCount: 1,
+        prompt: 'Alport症候群に関する次の記述のうち，誤りはどれか。1つ選べ。',
+        choices: [
+          { key: 'a', label: '近年はナトリウム・グルコース共輸送体2（sodium-glucose cotransporter 2：SGLT2）阻害薬などの有効性も検討されている。' },
+          { key: 'b', label: 'X染色体連鎖型Alport症候群の男性患者では，遺伝子型がレニン-アンジオテンシン系（renin-angiotensin system：RAS）阻害薬による治療効果に影響を及ぼす可能性がある。' },
+          { key: 'c', label: '最近の研究により，未診断の常染色体顕性Alport症候群患者が多数存在する可能性が示されている。' },
+          { key: 'd', label: '遺伝形式にかかわらず，診断がついたら速やかにレニン-アンジオテンシン系阻害薬を開始することが推奨されている。' },
+          { key: 'e', label: '疾患特異的治療として，ナンセンスリードスルーやエクソンスキッピング，遺伝子補充・編集治療などが研究されている。' }
+        ],
+        answers: ['d'],
+        explanation: '○ a RAS阻害薬に加え，SGLT2阻害薬やMR拮抗薬のAlport症候群に対する効果も期待されている。\n○ b X連鎖型男性患者ではtruncating変異とnon-truncating変異でESKD到達年齢やRAS阻害薬の治療効果に差があることが示されている。\n○ c 全ゲノムバリアントデータベース解析でCOL4A3/4変異は106人に1人と報告され，未診断例が多数存在する可能性がある。\n× d X連鎖型男性や常染色体潜性患者では診断後速やかな治療が推奨される一方，軽症例も多いX連鎖型女性や常染色体顕性患者では蛋白尿や高血圧を認めた場合に内服を検討することが推奨されている。\n○ e ナンセンスリードスルー，エクソンスキッピング，AAVによる遺伝子補充・編集などの研究が進められている。'
+      },
+      {
+        id: 'jjn67-8-q3',
+        issue: 'JJN67-8',
+        topic: '特集 遺伝性腎疾患における最新トピックス',
+        number: '問3',
+        type: 'multi',
+        selectCount: 2,
+        prompt: 'Fabry病に関する次の記述のうち，正しいものはどれか。2つ選べ。',
+        choices: [
+          { key: 'a', label: 'X連鎖遺伝形式であるが，女性ヘテロ患者も男性と同じ年代や重症度で発症する。' },
+          { key: 'b', label: '男性患者と女性患者とも白血球αガラクトシダーゼA活性の低下により診断される。' },
+          { key: 'c', label: '酵素補充療法は，進行した臓器病変には効果が乏しくなる。' },
+          { key: 'd', label: 'Fabry病に対する薬理学的シャペロン療法の適応は，GLA遺伝子解析の結果で判断する。' },
+          { key: 'e', label: 'Fabry病に起因する腎不全に対する腎移植では，個体生存率は他の原因による腎不全に対する腎移植より低い。' }
+        ],
+        answers: ['c', 'd'],
+        explanation: '× a 女性ヘテロ患者では発症時期，病状の進行とも男性患者に比して遅れる傾向がある。\n× b 女性患者では白血球αガラクトシダーゼ活性は低下しないことがあり，GLA遺伝子解析が唯一の確定診断法となる。\n○ c 酵素補充療法は進行した臓器病変には効果が乏しくなる。\n○ d 薬理学的シャペロン療法の適応はGLA遺伝子解析の結果で判断する。\n× e 腎移植では移植腎にGb3が蓄積せず，移植腎生着率・個体生存率とも他の原因による腎移植と同等である。'
+      },
+      {
+        id: 'jjn67-8-q4',
+        issue: 'JJN67-8',
+        topic: '特集 遺伝性腎疾患における最新トピックス',
+        number: '問4',
+        type: 'combo',
+        selectCount: 1,
+        prompt: '遺伝性ネフローゼ症候群について正しい組み合せはどれか。1つ選べ。\n1．遺伝性ネフローゼ症候群の多くは，ポドサイトの機能や構造に関連する遺伝子の異常に起因する。\n2．先天性ネフローゼ症候群では約30%で何らかの遺伝子異常が同定される。\n3．INF2遺伝子やTRPC6遺伝子の異常は常染色体潜性遺伝形式の巣状分節性糸球体硬化症の原因となる。\n4．WT1遺伝子の異常は，Denys-Drash症候群やFrasier症候群と関連し，性分化異常を来すことがある。\n5．コエンザイムQ10（CoQ10）生合成に関わる遺伝子（COQ2，COQ6，COQ8Bなど）の異常による蛋白尿では，CoQ10の補充療法が有効な場合がある。',
+        choices: [
+          { key: 'a', label: '（1.2.3）' },
+          { key: 'b', label: '（1.2.5）' },
+          { key: 'c', label: '（1.4.5）' },
+          { key: 'd', label: '（2.3.4）' },
+          { key: 'e', label: '（3.4.5）' }
+        ],
+        answers: ['c'],
+        explanation: '○ 1 問題文の通り。\n× 2 先天性ネフローゼ症候群では約75〜100%で何らかの遺伝子異常が同定される。\n× 3 INF2やTRPC6遺伝子異常は常染色体顕性遺伝形式である。\n○ 4 WT1遺伝子異常はDenys-Drash症候群やFrasier症候群と関連し性分化異常を来すことがある。\n○ 5 CoQ10生合成に関わる遺伝子の異常では高用量CoQ10補充療法が有効な場合がある。'
+      },
+      {
+        id: 'jjn67-8-q5',
+        issue: 'JJN67-8',
+        topic: '特集 遺伝性腎疾患における最新トピックス',
+        number: '問5',
+        type: 'multi',
+        selectCount: 2,
+        prompt: '腎性尿崩症に関する次の記述のうち，誤りはどれか。2つ選べ。',
+        choices: [
+          { key: 'a', label: '本症患者における慢性腎臓病の発症率は，一般人口と変わらない。' },
+          { key: 'b', label: '水制限試験は，中枢性尿崩症と腎性尿崩症を区別するために行う検査である。' },
+          { key: 'c', label: 'バソプレシンの代替バイオマーカーとして期待されるコペプチンは，腎性尿崩症の患者で高値となる。' },
+          { key: 'd', label: 'バソプレシンV2受容体遺伝子の病的バリアントの中で，最も多いのはミスセンス変異で，蛋白の折りたたみ異常やシグナル伝達の異常を引き起こす。' },
+          { key: 'e', label: '折りたたみ異常を有するバソプレシンV2受容体蛋白の一部の変異体に対して，トルバプタンが薬理学的シャペロンとして機能する。' }
+        ],
+        answers: ['a', 'b'],
+        explanation: '× a 慢性的な多尿による"flow uropathy"により，CKD発症率は一般人口よりも高く，50%の成人患者にステージ2以上のCKDを併存する。\n× b 水制限試験は尿崩症と心因性多飲症を区別する検査である。中枢性と腎性の鑑別にはバソプレシン負荷試験を行う。\n○ c 腎性尿崩症ではバソプレシンやコペプチンの濃度は高値となる。\n○ d AVPR2遺伝子変異ではミスセンス変異が約50%で最も多い。\n○ e トルバプタンは一部の変異体に対して薬理学的シャペロン効果を有する。'
+      },
+      {
+        id: 'jjn67-8-q6',
+        issue: 'JJN67-8',
+        topic: '特集 遺伝性腎疾患における最新トピックス',
+        number: '問6',
+        type: 'multi',
+        selectCount: 2,
+        prompt: '家族歴のない成人の多発性囊胞腎（PKD）患者の診療手順に関する次の記述のうち正しいものはどれか。2つ選べ。',
+        choices: [
+          { key: 'a', label: '全例に対して遺伝学的検査を行う。' },
+          { key: 'b', label: '腹部超音波検査やCT・MRI検査を行い，典型的な常染色体顕性多発性囊胞腎（ADPKD）の画像所見かを確認する。' },
+          { key: 'c', label: '家族歴がなければADPKDの可能性は低いので精査は不要である。' },
+          { key: 'd', label: '家族歴がなければトルバプタンの適応にはならない。' },
+          { key: 'e', label: '両親の病歴を再度確認し，可能であれば両親に腎囊胞がないか，腹部超音波検査などの画像検査を行う。' }
+        ],
+        answers: ['b', 'e'],
+        explanation: '× a 典型的なADPKDの画像所見であればADPKDと診断されるため，全例に遺伝学的検査を行う必要はない。\n○ b 家族歴がなくとも典型的な画像所見かを確認することが重要である。\n× c ADPKD患者の10%～25%は家族歴を認めないとされている。\n× d 本邦では両腎容積750mL以上かつ増大率年間5%以上であれば家族歴を問わずトルバプタンの適応となる。\n○ e 両親の医療記録の再調査や画像検査は診断の一助となる。'
+      },
+
+      // === 12. JJN68-1 特集 腎臓学この1年の進歩（全7問） ===
+      {
+        id: 'jjn68-1-q1',
+        issue: 'JJN68-1',
+        topic: '特集 腎臓学この1年の進歩',
+        number: '問1',
+        type: 'multi',
+        selectCount: 'all',
+        prompt: '多能性幹細胞由来ヒト腎オルガノイドについて正しいものはどれか。すべて選べ。',
+        choices: [
+          { key: 'a', label: '腎オルガノイドには，糸球体上皮細胞（ポドサイト），近位尿細管，遠位尿細管などの主要なネフロン上皮細胞が含まれる。' },
+          { key: 'b', label: '薬剤性急性腎障害に対する反応の研究に利用できる。' },
+          { key: 'c', label: '遺伝性腎疾患（例：ADPKD，ARPKD）のモデルとして応用が進んでいる。' },
+          { key: 'd', label: '遺伝子治療（AAV/CRISPR）の安全性評価への応用が期待されている。' },
+          { key: 'e', label: '腎臓の皮質・髄質・腎杯・腎盂まで含む完全な三次元解剖構造が再現されている。' }
+        ],
+        answers: ['a', 'b', 'c', 'd'],
+        explanation: '○ a 糸球体上皮細胞（PODXL陽性），近位尿細管（LTL陽性），遠位尿細管（CDH1陽性）など主要ネフロン構造を含む。\n○ b シスプラチンなどによる急性尿細管障害・AKI-CKD移行の研究に利用できる。\n○ c PKD1/PKD2（ADPKD），PKHD1（ARPKD）などの遺伝性囊胞腎モデルが作成されている。\n○ d AAVやCRISPR編集の副作用評価など遺伝子治療前臨床モデルとして期待されている。\n× e 皮質・髄質・腎杯・腎盂まで含む完全な三次元解剖構造は再現されていない。'
+      },
+      {
+        id: 'jjn68-1-q2',
+        issue: 'JJN68-1',
+        topic: '特集 腎臓学この1年の進歩',
+        number: '問2',
+        type: 'single',
+        selectCount: 1,
+        prompt: '腎臓から脳への病的シグナル伝播について正しいものはどれか。1つ選べ。',
+        choices: [
+          { key: 'a', label: '腎臓に蓄積したα-synucleinは腎交感・感覚神経を介して脳へ伝播し得る。' },
+          { key: 'b', label: '腎求心性神経遮断は脳内α-synuclein蓄積を増悪させる。' },
+          { key: 'c', label: '慢性腎臓病（chronic kidney disease：CKD）患者では認知症やパーキンソン病のリスクは上昇しない。' },
+          { key: 'd', label: '尿毒素のトリメチルアミン-N-オキシド（trimethylamine N-oxide：TMAO）やインドキシル硫酸はミクログリア活性化を抑制する。' },
+          { key: 'e', label: 'CKDに伴う脳血流低下は認知機能障害に寄与しない。' }
+        ],
+        answers: ['a'],
+        explanation: '○ a 腎臓由来のα-synucleinがDRG→脊髄→脳へ伝播することが報告された。\n× b 求心性神経遮断ではα-synucleinの脳伝播はむしろ抑制される。\n× c CKDは認知症，パーキンソン病，うつ病など神経疾患のリスクを有意に上昇させる。\n× d p-クレジル硫酸，インドキシル硫酸，TMAOはミクログリア活性化・BBB障害・シナプス障害を誘導する。\n× e CKDに伴う皮質血流低下は認知機能障害の重要な要因である。'
+      },
+      {
+        id: 'jjn68-1-q3',
+        issue: 'JJN68-1',
+        topic: '特集 腎臓学この1年の進歩',
+        number: '問3',
+        type: 'multi',
+        selectCount: 2,
+        prompt: 'CKM（Cardiovascular‒Kidney‒Metabolic）症候群の概念およびステージ分類に関する次の記述のうち，正しいものはどれか。2つ選べ。',
+        choices: [
+          { key: 'a', label: 'CKM症候群の病態生理の起点は，高血圧による血管内皮障害である。' },
+          { key: 'b', label: 'ステージ1は，過剰または機能不全脂肪組織（肥満，耐糖能異常など）を有するが，他の代謝リスク因子を持たない段階である。' },
+          { key: 'c', label: 'ステージ3は，臨床的な心血管疾患（CVD）を発症した段階と定義される。' },
+          { key: 'd', label: 'ステージ3はハイリスク病態であるが，予防的治療によって疾患への進行を阻止することが可能である。' },
+          { key: 'e', label: 'ステージ4は，透析療法の有無にかかわらず一律に同じ管理区分とされる。' }
+        ],
+        answers: ['b', 'd'],
+        explanation: '× a 病態生理の起点は「過剰または機能不全に陥った脂肪組織」と位置づけられている。\n○ b ステージ1は肥満（過剰脂肪）や前糖尿病（機能不全脂肪）が存在し代謝障害の入り口となる段階である。\n× c ステージ3は潜在性（サブクリニカル）CVDの段階。臨床的CVD発症はステージ4である。\n○ d ステージ3は予防的治療によって進行を阻止することが可能であり，最も大きな臨床的利益が得られる段階である。\n× e ステージ4は腎不全の有無によって4a（腎不全なし）と4b（腎不全あり）に細分類される。'
+      },
+      {
+        id: 'jjn68-1-q4',
+        issue: 'JJN68-1',
+        topic: '特集 腎臓学この1年の進歩',
+        number: '問4',
+        type: 'multi',
+        selectCount: 2,
+        prompt: '世界におけるCKDの現状と治療戦略に関する次の記述のうち，誤りはどれか。2つ選べ。',
+        choices: [
+          { key: 'a', label: '世界におけるCKDの年齢調整死亡率は低下傾向にあり，年間のCKD関連死亡者数は100万人を下回っている。' },
+          { key: 'b', label: 'CKD治療の地域格差の是正や公平な医療インフラを世界規模で構築することが，国際社会の重要課題となっている。' },
+          { key: 'c', label: '腹膜透析の普及率には大きな地域差が存在し，低所得国では利用率は低い。' },
+          { key: 'd', label: '中米や南アジアの一部地域では，農業従事者を中心とした原因不明の慢性腎臓病（CKDu）が多く報告されている。' },
+          { key: 'e', label: 'CONFIDENCE試験では，2型糖尿病合併CKD患者において，SGLT2阻害薬とGlucagon-like peptide-1（GLP-1）受容体作動薬を併用することでそれぞれ単独で使用することよりも尿中アルブミン排泄量が有意に低下することが示された。' }
+        ],
+        answers: ['a', 'e'],
+        explanation: '× a 世界のCKD年間死亡者数は150万人超に達し，年齢調整死亡率は依然として上昇している。\n○ b 地域格差の是正と公平な医療インフラ構築が国際社会の重要課題である。\n○ c 腹膜透析の普及率には大きな地域差があり低所得国では利用率が低い。\n○ d 中米や南アジアで農業・鉱業労働者を中心としたCKDuが多く報告されている。\n× e CONFIDENCE試験はSGLT2阻害薬（エンパグリフロジン）とフィネレノン（nsMRA）の併用による尿中アルブミン排泄量低下を示した試験である（GLP-1受容体作動薬ではない）。'
+      },
+      {
+        id: 'jjn68-1-q5',
+        issue: 'JJN68-1',
+        topic: '特集 腎臓学この1年の進歩',
+        number: '問5',
+        type: 'single',
+        selectCount: 1,
+        prompt: '「高血圧管理・治療ガイドライン（JSH2025）」の降圧薬治療STEPに基づき，G1降圧薬2剤併用でも降圧が不十分な場合の対応として適切なのはどれか。1つ選べ。',
+        choices: [
+          { key: 'a', label: 'α遮断薬を含む3剤併用を基本とする。' },
+          { key: 'b', label: 'G1降圧薬の単剤投与に切り替えて増量する。' },
+          { key: 'c', label: '追加薬剤としてG2（ARNIまたはMRA）を考慮する。' },
+          { key: 'd', label: 'ACE阻害薬とARBの2剤を併用する組み合わせにする。' },
+          { key: 'e', label: '降圧目標を150/100mmHgに緩和し，追加治療は行わない。' }
+        ],
+        answers: ['c'],
+        explanation: '× a α遮断薬はG3降圧薬であり3剤併用の基本ではない（サイアザイド系利尿薬などを含む組み合わせが推奨）。\n× b 単剤へ戻すことは治療ステップの逆行にあたり推奨されない。\n○ c 病態に応じてG2降圧薬（ARNIまたはMRA）の併用が考慮される。\n× d ACE阻害薬とARBの併用は腎機能障害・高カリウム血症のリスクを増大させるため推奨されない。\n× e 降圧目標を150/100mmHgに緩和する根拠はなく心血管イベントリスクを増加させる。'
+      },
+      {
+        id: 'jjn68-1-q6',
+        issue: 'JJN68-1',
+        topic: '特集 腎臓学この1年の進歩',
+        number: '問6',
+        type: 'single',
+        selectCount: 1,
+        prompt: 'B細胞を主な標的とした治療薬・治療法として誤りはどれか。1つ選べ。',
+        choices: [
+          { key: 'a', label: '抗CD20抗体' },
+          { key: 'b', label: '抗APRIL抗体' },
+          { key: 'c', label: 'CTLA-4Ig製剤' },
+          { key: 'd', label: '抗BAFF（BLyS）抗体' },
+          { key: 'e', label: 'CD19 CAR-T細胞療法' }
+        ],
+        answers: ['c'],
+        explanation: '○ a 抗CD20抗体（リツキシマブ等）は成熟B細胞を標的とするB細胞枯渇療法である。\n○ b 抗APRIL抗体（シベプレンリマブ等）はB細胞関連経路（APRIL経路）を標的とする。\n× c CTLA-4Ig製剤はCD80/CD86とCD28の共刺激シグナルを遮断してT細胞活性化を抑制する製剤であり，B細胞標的療法ではない。\n○ d 抗BAFF（BLyS）抗体（ベリムマブ等）はB細胞の生存・成熟に関わるBAFF経路を標的とする。\n○ e CD19 CAR-T細胞療法はCD19陽性B細胞系列を標的とする遺伝子改変細胞療法である。'
+      },
+      {
+        id: 'jjn68-1-q7',
+        issue: 'JJN68-1',
+        topic: '特集 腎臓学この1年の進歩',
+        number: '問7',
+        type: 'single',
+        selectCount: 1,
+        prompt: '保存期CKD患者において，新しい治療薬Aの心血管イベント抑制効果を検討する観察研究を計画した。解析において，血圧，年齢，eGFRを交絡因子（confounder）として調整する必要があると考えた。因果推論の概念において，交絡因子の定義としてもっとも適切なものはどれか。1つ選べ。',
+        choices: [
+          { key: 'a', label: '曝露（治療薬A）の結果として生じ，かつアウトカム（心血管イベント）に影響を与える因子。' },
+          { key: 'b', label: '曝露（治療薬A）と関連があり，かつ曝露を介さずにアウトカム（心血管イベント）の独立した危険因子。' },
+          { key: 'c', label: '曝露（治療薬A）とアウトカム（心血管イベント）の中間経路に位置する因子。' },
+          { key: 'd', label: 'アウトカム（心血管イベント）とは無関係だが，曝露（治療薬A）の選択にのみ影響を与える因子。' }
+        ],
+        answers: ['b'],
+        explanation: '因果推論において交絡因子とは，(1)曝露と関連がある，(2)アウトカムの独立した予測因子である，(3)曝露からアウトカムへの経路上の中間変数ではない，の3条件を満たす。aおよびcは中間変数（mediator），dは操作変数（instrumental variable）に近い性質を持つ。'
+      },
+
+      // === 13. JJN68-2 特集 電解質 臨床アップデート（全6問） ===
+      {
+        id: 'jjn68-2-q1',
+        issue: 'JJN68-2',
+        topic: '特集 電解質 臨床アップデート',
+        number: '問1',
+        type: 'multi',
+        selectCount: 2,
+        prompt: '慢性低Na血症患者における浸透圧性脱髄症候群osmotic demyelination syndrome（ODS）発症のリスク因子として誤りはどれか。2つ選べ。',
+        choices: [
+          { key: 'a', label: 'アルコール中毒' },
+          { key: 'b', label: '血清Na濃度＜105mmol/L' },
+          { key: 'c', label: '高K血症' },
+          { key: 'd', label: '女性' },
+          { key: 'e', label: '低栄養' }
+        ],
+        answers: ['c', 'd'],
+        explanation: '○ a アルコール中毒は低P・低Mg・チアミン不足を伴いやすくODSのリスク因子である。\n○ b 血清Na濃度＜105mmol/Lの重度低Na血症はODSのリスク因子である。\n× c ODS発症のリスク因子は低K血症であり，高K血症ではない。\n× d 近年の報告において女性がODSリスクであるという一貫したエビデンスはない。\n○ e 低栄養はODS発症のリスク因子である。'
+      },
+      {
+        id: 'jjn68-2-q2',
+        issue: 'JJN68-2',
+        topic: '特集 電解質 臨床アップデート',
+        number: '問2',
+        type: 'multi',
+        selectCount: 2,
+        prompt: '低カリウム（K）血症の鑑別診断と治療に関する次の記述のうち，正しいものはどれか。2つ選べ。',
+        choices: [
+          { key: 'a', label: '遠位尿細管の管腔内が負の電位になることは，主細胞（principal cell）からのK排泄を抑制する方向に働く。' },
+          { key: 'b', label: '偽性低K血症の原因として，著明な白血球増多を伴う検体の室温放置があげられる。' },
+          { key: 'c', label: '細胞内マグネシウム（Mg）は，集合管主細胞のROMKチャネルを細胞の内側からブロックし，Kの過剰な排泄を抑制している。' },
+          { key: 'd', label: '重症の低K血症（2.5mEq/L未満）に対する塩化カリウム静注では，心電図モニター管理下であっても，中心静脈投与下でも40mEq/Lを超える濃度での投与は避けるべきである。' },
+          { key: 'e', label: '甘草（グリチルリチン）の過剰摂取による偽性アルドステロン症では，血漿レニン活性と血漿アルドステロン濃度の両者が高値を示す。' }
+        ],
+        answers: ['b', 'c'],
+        explanation: '× a 管腔内が負の電位になることが動力源となり，主細胞のROMKチャネルを介したK排泄が促進される。\n○ b 著明な白血球増多検体の室温放置では白血球が細胞内にKを取り込み偽性低K血症をきたす。\n○ c 細胞内MgはROMKチャネルを内側からブロックしてK過剰排泄を抑制するため，低Mg血症では低K血症が難治化する。\n× d 末梢静脈は原則40mEq/L以下だが，中心静脈投与では40mEq/Lを超える高濃度投与が行われることがある。\n× e 偽性アルドステロン症ではネガティブフィードバックにより血漿レニン活性・血漿アルドステロン濃度ともに低値となる。'
+      },
+      {
+        id: 'jjn68-2-q3',
+        issue: 'JJN68-2',
+        topic: '特集 電解質 臨床アップデート',
+        number: '問3',
+        type: 'multi',
+        selectCount: 2,
+        prompt: '高カリウム（K）血症の鑑別に関する次の記述のうち誤りはどれか。2つ選べ。',
+        choices: [
+          { key: 'a', label: '採血時の溶血は偽性高K血症の原因となる。' },
+          { key: 'b', label: '血小板増多症では，血清K値が高値を示すことがある。' },
+          { key: 'c', label: '偽性高K血症では，心電図異常を伴うことが多い。' },
+          { key: 'd', label: '動脈血ガスや血漿K値は，偽性高K血症の鑑別に有用である。' },
+          { key: 'e', label: '偽性高K血症が疑われる場合でも，真の高K血症としての治療を先行すべきである。' }
+        ],
+        answers: ['c', 'e'],
+        explanation: '○ a 溶血は偽性高K血症のもっとも頻度の高い原因である。\n○ b 血小板増多症では凝固過程でKが放出され血清Kが偽高値となる。\n× c 偽性高K血症では体内Kは正常であり，心電図異常を伴わない。\n○ d 動脈血ガスや血漿Kは凝固の影響を受けにくく鑑別に有用である。\n× e 偽性高K血症が疑われる場合の鑑別前の治療先行は医原性低K血症などを招く危険があり不適切である。'
+      },
+      {
+        id: 'jjn68-2-q4',
+        issue: 'JJN68-2',
+        topic: '特集 電解質 臨床アップデート',
+        number: '問4',
+        type: 'multi',
+        selectCount: 2,
+        prompt: '正常血糖糖尿病性ケトアシドーシスについて正しいのはどれか。2つ選べ。',
+        choices: [
+          { key: 'a', label: '血液ガスpHがアシデミアでなければ否定される。' },
+          { key: 'b', label: '乳酸値の上昇が特徴的である。' },
+          { key: 'c', label: 'ケトン体のうちアセト酢酸が優位に上昇する。' },
+          { key: 'd', label: 'アニオン・ギャップ（anion gap：AG）上昇が診断の手がかりになる。' },
+          { key: 'e', label: '症状としては嘔吐が多い。' }
+        ],
+        answers: ['d', 'e'],
+        explanation: '× a 代謝性アルカローシス合併などでpHが正常域でもAG上昇とケトアシドーシスが存在することがあり否定できない。\n× b AG上昇の主因はケトン体であり，乳酸は正常～軽度上昇にとどまることが多い。\n× c 血中で優位に増加するケトン体はβヒドロキシ酪酸である（尿試験紙のアセト酢酸は偽陰性になり得る）。\n○ d 血糖が正常～軽度上昇にとどまるため，AG上昇性代謝性アシドーシスが診断の重要な手がかりとなる。\n○ e 悪心・嘔吐はeuDKAでもっとも頻度の高い初発症状の1つである。'
+      },
+      {
+        id: 'jjn68-2-q5',
+        issue: 'JJN68-2',
+        topic: '特集 電解質 臨床アップデート',
+        number: '問5',
+        type: 'single',
+        selectCount: 1,
+        prompt: '透析患者の体液電解質異常について正しい記述はどれか。1つ選べ。',
+        choices: [
+          { key: 'a', label: '透析患者の電解質異常は「高値」の異常が中心である。' },
+          { key: 'b', label: '自尿がない透析患者の低Na血症ではADH過剰を主軸に鑑別する必要がある。' },
+          { key: 'c', label: '不均衡症候群の主因は血清Na濃度の変化による血漿浸透圧低下である。' },
+          { key: 'd', label: '透析患者の血清K濃度異常では絶対値だけでなく，変動にも注意が必要である。' },
+          { key: 'e', label: '腹膜透析は血液透析より低Mg血症が少ないとされ，心房細動リスクも低い。' }
+        ],
+        answers: ['d'],
+        explanation: '× a 高値だけでなく低K・代謝性アルカローシス・低Caなど両方向性の異常が起こり得る。\n× b 自尿がない透析患者ではADH標的臓器としての腎機能も廃絶している。\n× c 透析不均衡症候群の主因は尿素（BUN）の急激な低下による脳細胞と血漿の浸透圧格差である。\n○ d 透析前後のK濃度差・変動自体が不整脈を誘発し短期予後に関連する可能性がある。\n× e 腹膜透析は血液透析以上に低Mgが多く，心房細動リスクが高い。'
+      },
+      {
+        id: 'jjn68-2-q6',
+        issue: 'JJN68-2',
+        topic: '特集 電解質 臨床アップデート',
+        number: '問6',
+        type: 'multi',
+        selectCount: 2,
+        prompt: '味覚に関する記述のうち，誤りはどれか。2つ選べ。',
+        choices: [
+          { key: 'a', label: '加齢とともに味覚は減弱する。' },
+          { key: 'b', label: 'CKD患者での味覚異常には亜鉛欠乏，尿毒症，薬剤など多様な病態が関与している。' },
+          { key: 'c', label: 'CKD患者の味覚異常は透析を開始しても改善することはない。' },
+          { key: 'd', label: '口腔ケアが味覚異常を改善させることがある。' },
+          { key: 'e', label: '減塩を実施しても塩味覚が改善することはない。' }
+        ],
+        answers: ['c', 'e'],
+        explanation: '○ a 加齢に伴い味細胞や味覚受容体の発現低下により味覚は減弱する。\n○ b 亜鉛欠乏，尿毒症，薬剤など多因子が関与する。\n× c 尿毒素自体が味覚障害を生じ，透析開始により改善することが示されている。\n○ d 舌苔除去などの口腔ケアは味覚を回復させることがある。\n× e 1週間の減塩食でも塩味の認知閾値が改善することが示されている。'
+      },
+
+      // === 14. JJN68-3 特集 IgA腎症（全6問） ===
+      {
+        id: 'jjn68-3-q1',
+        issue: 'JJN68-3',
+        topic: '特集 IgA腎症',
+        number: '問1',
+        type: 'single',
+        selectCount: 1,
+        prompt: 'KDIGO2025 IgA腎症/IgA血管炎のガイドラインでIgA腎症の治療アルゴリズムにおいて治療薬として記載されていないものはどれか。1つ選べ。',
+        choices: [
+          { key: 'a', label: 'ブデゾニド（ネフェコン）' },
+          { key: 'b', label: '副腎皮質ステロイド' },
+          { key: 'c', label: 'SGLT2阻害薬' },
+          { key: 'd', label: 'APRIL阻害薬' },
+          { key: 'e', label: 'DEARA（単一分子二重エンドセリンA・アンギオテンシン受容体拮抗薬）' }
+        ],
+        answers: ['d'],
+        explanation: '副腎皮質ステロイド，SGLT2阻害薬，ブデゾニド（ネフェコン），DEARA（スパルセンタン）はKDIGO 2025ガイドラインの治療アルゴリズムに記載されている。APRIL阻害薬（シベプレンリマブ）は2025年10月に米国承認されたが，KDIGO 2025発表時点では記載されていない。'
+      },
+      {
+        id: 'jjn68-3-q2',
+        issue: 'JJN68-3',
+        topic: '特集 IgA腎症',
+        number: '問2',
+        type: 'multi',
+        selectCount: 2,
+        prompt: 'IgA腎症に関して正しい記述はどれか。2つ選べ。',
+        choices: [
+          { key: 'a', label: 'BAFFおよびAPRILは長期生存型形質細胞の形成と維持に関与する。' },
+          { key: 'b', label: 'Gd-IgA1は健常者血液中には存在しない。' },
+          { key: 'c', label: 'アジア人IgA腎症患者は白人患者より血中Gd-IgA1値を高く認める。' },
+          { key: 'd', label: '糸球体のC4dの沈着を約10%の症例に認める。' },
+          { key: 'e', label: 'CFHR3―CFHR1欠失はIgA腎症の発症に対して抑制的に関連している。' }
+        ],
+        answers: ['a', 'e'],
+        explanation: '○ a BAFFおよびAPRILは長期生存型形質細胞の形成と維持に関与する。\n× b Gd-IgA1は健常者血液中にも存在し人種差がある。\n× c 血中Gd-IgA1値はアジア人よりも白人で高値である。\n× d 糸球体のC4d沈着は研究によるが30〜64%と報告されている。\n○ e GWASの結果，CFHR3―CFHR1欠失がIgA腎症発症に抑制的に関連することが示されている。'
+      },
+      {
+        id: 'jjn68-3-q3',
+        issue: 'JJN68-3',
+        topic: '特集 IgA腎症',
+        number: '問3',
+        type: 'single',
+        selectCount: 1,
+        prompt: 'IgA腎症における蛋白尿の臨床的意義について，もっとも適切な記述はどれか。1つ選べ。',
+        choices: [
+          { key: 'a', label: '蛋白尿は病勢と無関係である。' },
+          { key: 'b', label: '蛋白尿の持続的な減少は腎予後の改善と関連する。' },
+          { key: 'c', label: '蛋白尿は主に急性期反応を反映し，慢性腎障害の進行とは無関係である。' },
+          { key: 'd', label: '蛋白尿は治療による変化が乏しい。' },
+          { key: 'e', label: '蛋白尿は腎予後の評価指標として全く不適切である。' }
+        ],
+        answers: ['b'],
+        explanation: 'IgA腎症において蛋白尿は腎障害の活動性および進行の重要な予測因子であり，持続的な蛋白尿減少は腎予後の改善と関連し，臨床試験ではサロゲートエンドポイントとして採用されている。'
+      },
+      {
+        id: 'jjn68-3-q4',
+        issue: 'JJN68-3',
+        topic: '特集 IgA腎症',
+        number: '問4',
+        type: 'multi',
+        selectCount: 2,
+        prompt: 'IgA腎症に対して多施設ランダム化比較試験（RCT）で主要評価項目を達成し，有用性が示されている薬剤はどれか。2つ選べ。',
+        choices: [
+          { key: 'a', label: 'リツキシマブ（抗CD20モノクローナル抗体）' },
+          { key: 'b', label: 'Sibeprenlimab（抗APRILモノクローナル抗体）' },
+          { key: 'c', label: 'ヒドロキシクロロキン' },
+          { key: 'd', label: 'Narsoplimab（抗MASP-2モノクローナル抗体）' },
+          { key: 'e', label: 'イプタコパン（FB阻害薬）' }
+        ],
+        answers: ['b', 'e'],
+        explanation: '× a リツキシマブはRCTでGd-IgA1産生抑制や蛋白尿・腎機能改善を示せなかった。\n○ b SibeprenlimabはENVISION（第Ⅱ相）・VISIONARY（第Ⅲ相）RCTで有意な蛋白尿減少と腎機能低下抑制を示している。\n× c ヒドロキシクロロキンは中国での単施設RCTの報告にとどまる。\n× d Narsoplimabは第Ⅲ相試験（ARTEMIS-IgAN）で有意差を示せず開発が中止された。\n○ e イプタコパンは多施設第Ⅲ相試験（APPLAUSE-IgAN）で蛋白尿減少およびeGFRスロープ改善を有意に示した。'
+      },
+      {
+        id: 'jjn68-3-q5',
+        issue: 'JJN68-3',
+        topic: '特集 IgA腎症',
+        number: '問5',
+        type: 'single',
+        selectCount: 1,
+        prompt: '小児IgA腎症について正しい記述はどれか。1つ選べ。',
+        choices: [
+          { key: 'a', label: 'わが国では小児の慢性腎炎として最多である。' },
+          { key: 'b', label: 'Ⅳ型コラーゲン遺伝子バリアントが原因である。' },
+          { key: 'c', label: '副腎皮質ステロイドは禁忌である。' },
+          { key: 'd', label: '腎生検を施行せずに確定診断可能である。' },
+          { key: 'e', label: '糸球体係蹄のみにIgAが沈着する。' }
+        ],
+        answers: ['a'],
+        explanation: '○ a わが国では学校検尿等で発見される小児の慢性腎炎として最多である。\n× b Ⅳ型コラーゲン遺伝子バリアントはAlport症候群等の原因である。\n× c 重症例ではステロイド治療が行われ禁忌ではない。\n× d 確定診断には腎生検が必須である。\n× e IgAは主にメサンギウム領域に沈着する。'
+      },
+      {
+        id: 'jjn68-3-q6',
+        issue: 'JJN68-3',
+        topic: '特集 IgA腎症',
+        number: '問6',
+        type: 'multi',
+        selectCount: 2,
+        prompt: '腎生検の結果，IgA腎症と診断され，ステロイドパルス療法を施行することとなった。その判断の根拠となった病理所見はどれか。2つ選べ。',
+        choices: [
+          { key: 'a', label: 'メサンギウム細胞増多' },
+          { key: 'b', label: '細胞性半月体' },
+          { key: 'c', label: '分節性硬化' },
+          { key: 'd', label: '尿細管萎縮・間質線維化' },
+          { key: 'e', label: '線維細胞性半月体' }
+        ],
+        answers: ['b', 'e'],
+        explanation: '× a メサンギウム細胞増多は急性病変として扱わない。\n○ b 細胞性半月体は急性病変の1つである。\n× c 分節性硬化は慢性病変の1つである。\n× d 尿細管萎縮・間質線維化は慢性病変の1つである。\n○ e 線維細胞性半月体，細胞性半月体は急性病変であるが，線維性半月体は慢性病変である。'
+      },
+
+      // === 15. JJN68-5 特集 腎と移植（全6問） ===
+      {
+        id: 'jjn68-5-q1',
+        issue: 'JJN68-5',
+        topic: '特集 腎と移植',
+        number: '問1',
+        type: 'multi',
+        selectCount: 2,
+        prompt: '移植腎病理におけるmicrovascular inflammation（MVI）に関する記述として正しいものはどれか。2つ選べ。',
+        choices: [
+          { key: 'a', label: 'MVIは抗体関連拒絶反応（ABMR）に特異的な病理所見である。' },
+          { key: 'b', label: 'Banff2022ではMVIは多様な病態で共有される"histologic archetype"として再解釈されている。' },
+          { key: 'c', label: 'C4d染色陰性症例ではABMRは診断できない。' },
+          { key: 'd', label: 'BKポリオーマウイルス関連腎症（BKPyVAN）や再発性糸球体疾患でもMVI様病変を認めることがある。' },
+          { key: 'e', label: 'MVIはglomerulitis（g）のみで評価され，peritubular capillaritis（ptc）は含まれない。' }
+        ],
+        answers: ['b', 'd'],
+        explanation: '× a MVIはABMRの代表的所見だが特異的ではない。\n○ b Banff 2022ではMVIを多様な病態背景を反映する"histologic archetype"として理解する方向性が示されている。\n× c C4d陰性であってもMVIやDSA等からABMRと診断されうる（C4d陰性ABMR）。\n○ d BKPyVANや再発性糸球体疾患でもgやptcなどのMVI様病変を呈することがある。\n× e MVIはglomerulitis（g）とperitubular capillaritis（ptc）の双方（g＋ptc）で評価される。'
+      },
+      {
+        id: 'jjn68-5-q2',
+        issue: 'JJN68-5',
+        topic: '特集 腎と移植',
+        number: '問2',
+        type: 'multi',
+        selectCount: 2,
+        prompt: '腎移植後感染症の時間的分布（早期：移植後1カ月以内，中期：1‒6カ月，後期：6カ月以降）および特徴に関する記述のうち，正しいものはどれか。2つ選べ。',
+        choices: [
+          { key: 'a', label: '移植後1カ月以内の早期に好発する感染症は，強力な免疫抑制療法による日和見感染症が主体である。' },
+          { key: 'b', label: 'サイトメガロウイルス（CMV）感染症は，予防投薬未実施例においては移植後1～6カ月の中期が最も好発時期である。' },
+          { key: 'c', label: '腎移植レシピエントにおける細菌感染症の中で，最も発症頻度が高いのは肺炎である。' },
+          { key: 'd', label: 'BKポリオーマウイルス関連腎症（BKPyVAN）の治療の基本は，免疫抑制薬の増量である。' },
+          { key: 'e', label: 'ニューモシスチス肺炎（PCP/PjP）の予防として，ST合剤（TMP-SMX）の内服が行われる。' }
+        ],
+        answers: ['b', 'e'],
+        explanation: '× a 移植後1カ月以内の早期は手術部位感染・UTI・カテーテル関連感染など術後管理関連の感染症が主体である（日和見感染は中期）。\n○ b CMV感染症は未予防例では移植後1～6カ月の中期に発症のピークを迎える。\n× c 細菌感染症で最多は尿路感染症（UTI：42～47%）であり，肺炎（28%）が第2位である。\n× d BKPyVANの治療の基本は免疫抑制薬の段階的減量である。\n○ e PCP/PjP予防としてST合剤の内服が行われる。'
+      },
+      {
+        id: 'jjn68-5-q3',
+        issue: 'JJN68-5',
+        topic: '特集 腎と移植',
+        number: '問3',
+        type: 'multi',
+        selectCount: 2,
+        prompt: '腎移植患者に発症する悪性腫瘍について正しい記載はどれか。2つ選べ。',
+        choices: [
+          { key: 'a', label: '免疫抑制薬の使用は悪性腫瘍の発症リスクを高める主要な要因である。' },
+          { key: 'b', label: '腎移植患者の悪性腫瘍発症率は一般人口よりは高く，透析患者よりは低い。' },
+          { key: 'c', label: '腎移植患者の皮膚癌の発症リスクは低いために紫外線予防は不要である。' },
+          { key: 'd', label: '透析患者および腎移植患者の悪性腫瘍発症に放射線被曝の関与は非常に少ない。' },
+          { key: 'e', label: '腎移植患者の悪性腫瘍の累積発症率はおおよそ10年で10%程度，20年で20%程度である。' }
+        ],
+        answers: ['a', 'e'],
+        explanation: '○ a 免疫抑制薬による腫瘍免疫監視機構の減弱，発がん性ウイルス再活性化，CNIの直接的発がん作用などが主因である。\n× b 一般人口だけでなく透析患者と比べても有意に高い。\n× c 日本でも皮膚癌の発症は多く，紫外線予防は基本的悪性腫瘍予防策である。\n× d 保存期・透析期からの累積医療放射線被曝は新たな悪性腫瘍リスク因子として認知されている。\n○ e 日本からの報告では10年で10%，20年で20%，30年で30%程度である。'
+      },
+      {
+        id: 'jjn68-5-q4',
+        issue: 'JJN68-5',
+        topic: '特集 腎と移植',
+        number: '問4',
+        type: 'multi',
+        selectCount: 2,
+        prompt: '腎移植の心血管病の管理において正しいものはどれか。2つ選べ。',
+        choices: [
+          { key: 'a', label: '近年の生体腎移植前の循環器合併症は約5%と報告されている。' },
+          { key: 'b', label: '移植前の心血管病既往は，移植後の死亡率や心血管イベント・移植腎喪失リスクと関係しない。' },
+          { key: 'c', label: '腎移植後の死亡原因として心疾患は第3位である。' },
+          { key: 'd', label: '移植後の冠動脈石灰化は進展しない。' },
+          { key: 'e', label: 'KDIGOガイドラインや腎移植後内科・小児科系合併症の診療ガイドライン2011における心血管病予防に関する記載について，エビデンスのアップデートに注意が必要である。' }
+        ],
+        answers: ['c', 'e'],
+        explanation: '× a 術前循環器合併症の保有率は生体・献腎とも9.5%と報告されている。\n× b 移植前のCVD既往は移植後の死亡率，心血管イベント，移植腎喪失リスクのいずれも高める。\n○ c 心疾患は感染症，悪性腫瘍に次ぐ第3位の死因である。\n× d 移植後であっても冠動脈石灰化は進展し得る。\n○ e SGLT2阻害薬やGLP-1受容体作動薬など新たなエビデンスのアップデートに注意が必要である。'
+      },
+      {
+        id: 'jjn68-5-q5',
+        issue: 'JJN68-5',
+        topic: '特集 腎と移植',
+        number: '問5',
+        type: 'single',
+        selectCount: 1,
+        prompt: '腎移植後の妊娠・出産に関して，正しいものを選べ。',
+        choices: [
+          { key: 'a', label: 'プレコンセプションケアに免疫抑制薬変更などの管理は含まれない。' },
+          { key: 'b', label: '妊娠成立を目指す場合には，移植から期間を空けないことが推奨される。' },
+          { key: 'c', label: '腎移植後妊婦においては移植腎機能低下やカルシニューリン阻害薬などの血中濃度低下への注意が必要である。' },
+          { key: 'd', label: '分娩時，移植腎への物理的な圧迫の懸念から経膣分娩は選択されない。' },
+          { key: 'e', label: '生体腎移植ドナーが妊娠を望む場合，腎提供後であれば問題ない。' }
+        ],
+        answers: ['c'],
+        explanation: '× a プレコンセプションケアにはMMFなど催奇形性のある薬剤の変更・中止が含まれる。\n× b 移植から妊娠までの期間が短いほど拒絶反応・移植腎廃絶リスクが高いため，移植後1年以上経過し安定してからの妊娠成立が推奨される。\n○ c 過剰濾過・血漿圧増加による移植腎機能低下や，細胞外液量増加に伴うCNI血中濃度低下（20～25%増量を要する場合あり）に注意が必要である。\n× d 腎移植後であることは帝王切開の絶対的適応ではなく，経膣分娩を選択できる症例もある。\n× e ドナー腎提供後の妊娠出産は母児双方および長期残腎機能のリスクが懸念されるため，妊娠・出産後の腎提供やドナー変更も視野に入れる。'
+      },
+      {
+        id: 'jjn68-5-q6',
+        issue: 'JJN68-5',
+        topic: '特集 腎と移植',
+        number: '問6',
+        type: 'multi',
+        selectCount: 2,
+        prompt: '移植腎機能廃絶期における腎代替療法について正しいものはどれか。2つ選べ。',
+        choices: [
+          { key: 'a', label: '献腎移植を希望する場合，eGFRが15mL/min/1.73m2未満になってから登録を行う。' },
+          { key: 'b', label: '生体腎移植による再移植の予定がある場合，免疫抑制療法は維持する。' },
+          { key: 'c', label: '腎移植後の腹膜透析導入例は通常の導入例と比べて継続率が低く，腹膜炎発症率が高い。' },
+          { key: 'd', label: '血液透析，腹膜透析を問わず，透析導入後は速やかに免疫抑制薬を減量・中止する。' },
+          { key: 'e', label: '免疫抑制薬の中止により，非ホジキンリンパ腫や皮膚癌の発症率が低下する。' }
+        ],
+        answers: ['b', 'e'],
+        explanation: '× a 再移植希望者では成人であってもeGFR 20mL/min/1.73m2未満から登録が可能である。\n○ b DSA産生リスクを抑えるため免疫抑制療法を維持したまま先行的再移植の準備へ移行する。\n× c 通常の末期腎不全でのPD導入例と比べて継続率および腹膜炎回避率に差は認められていない。\n× d 再移植予定やPD残腎機能保持の場合は維持を検討し，HD例でもgraft intolerance syndrome（GIS）予防のため緩徐な減量を要する場合がある。\n○ e 免疫抑制の減量・中止により非ホジキンリンパ腫や皮膚癌などの発症率が低下することが報告されている。'
+      }
+    ];
+
+    const STORAGE_KEY = 'jsn_selftre_full75_v1';
+
+    function createDefaultState() {
+      return {
+        records: {},
+        filter: 'all',
+        issue: 'ALL',
+        keyword: '',
+        shuffle: false,
+        view: 'quiz',
+        openIssues: {}
+      };
+    }
+
+    let state = loadState();
+    let queueIds = [];
+    let currentIndex = 0;
+    let selectedKeys = new Set();
+    let isSubmitted = false;
+    let manualExplanationOpen = false;
+    let toastTimer = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createDefaultState();
+        const parsed = JSON.parse(raw);
+        return {
+          ...createDefaultState(),
+          ...parsed,
+          records: parsed.records && typeof parsed.records === 'object' ? parsed.records : {},
+          openIssues: parsed.openIssues && typeof parsed.openIssues === 'object' ? parsed.openIssues : {}
+        };
+      } catch (e) {
+        return createDefaultState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn('進捗保存エラー:', e);
+      }
+    }
+
+    function getRecord(qId) {
+      return state.records[qId] || {
+        attempts: 0,
+        correctCount: 0,
+        wrongCount: 0,
+        lastResult: null,
+        bookmarked: false
+      };
+    }
+
+    function showToast(msg) {
+      const banner = document.getElementById('toast-banner');
+      document.getElementById('toast-message').textContent = msg;
+      banner.classList.remove('hidden');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => banner.classList.add('hidden'), 2600);
+    }
+
+    function hideToast() {
+      document.getElementById('toast-banner').classList.add('hidden');
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function getIssueGroups() {
+      const map = new Map();
+      QUESTIONS_DATA.forEach((q) => {
+        if (!map.has(q.issue)) {
+          map.set(q.issue, { issue: q.issue, topic: q.topic, items: [] });
+        }
+        map.get(q.issue).items.push(q);
+      });
+      return Array.from(map.values());
+    }
+
+    function populateIssueSelect() {
+      const select = document.getElementById('select-issue');
+      const groups = getIssueGroups();
+      select.innerHTML = `<option value="ALL">すべての号・特集（全${groups.length}号・${QUESTIONS_DATA.length}問）</option>` +
+        groups.map((g) => `<option value="${escapeHtml(g.issue)}">${escapeHtml(g.issue)} ${escapeHtml(g.topic)}（${g.items.length}問）</option>`).join('');
+      const validIssues = groups.map((g) => g.issue);
+      select.value = validIssues.includes(state.issue) ? state.issue : 'ALL';
+      state.issue = select.value;
+
+      document.getElementById('input-keyword').value = state.keyword || '';
+      updateKeywordClearBtn();
+    }
+
+    function matchesKeyword(q, kw) {
+      if (!kw || !kw.trim()) return true;
+      const needle = kw.trim().toLowerCase();
+      const hay = [
+        q.issue,
+        q.topic,
+        q.number,
+        q.prompt,
+        q.explanation,
+        ...q.choices.map((c) => `${c.key} ${c.label}`)
+      ].join(' ').toLowerCase();
+      return hay.includes(needle);
+    }
+
+    function getFilteredQuestions() {
+      return QUESTIONS_DATA.filter((q) => {
+        if (state.issue !== 'ALL' && q.issue !== state.issue) return false;
+        if (!matchesKeyword(q, state.keyword)) return false;
+        const rec = getRecord(q.id);
+        if (state.filter === 'unanswered') return rec.attempts === 0;
+        if (state.filter === 'wrong') return rec.lastResult === 'wrong' || rec.wrongCount > 0;
+        if (state.filter === 'bookmark') return Boolean(rec.bookmarked);
+        return true;
+      });
+    }
+
+    function rebuildQueue(keepCurrentId = null) {
+      let filtered = getFilteredQuestions();
+      if (state.shuffle) {
+        filtered = shuffleArray(filtered);
+      }
+      queueIds = filtered.map((q) => q.id);
+
+      if (queueIds.length === 0) {
+        currentIndex = 0;
+      } else if (keepCurrentId && queueIds.includes(keepCurrentId)) {
+        currentIndex = queueIds.indexOf(keepCurrentId);
+      } else {
+        currentIndex = 0;
+      }
+
+      resetInteraction();
+      renderAll();
+    }
+
+    function resetInteraction() {
+      selectedKeys = new Set();
+      isSubmitted = false;
+      manualExplanationOpen = false;
+    }
+
+    function handleIssueChange(val) {
+      state.issue = val;
+      saveState();
+      rebuildQueue();
+    }
+
+    function setFilter(f) {
+      state.filter = f;
+      saveState();
+      rebuildQueue();
+    }
+
+    function toggleShuffle() {
+      const curId = queueIds[currentIndex] || null;
+      state.shuffle = !state.shuffle;
+      saveState();
+      rebuildQueue(curId);
+      showToast(state.shuffle ? 'シャッフル出題に切り替えました' : '掲載順出題に切り替えました');
+    }
+
+    function handleKeywordInput(val) {
+      state.keyword = val;
+      updateKeywordClearBtn();
+      saveState();
+      rebuildQueue();
+    }
+
+    function clearKeyword() {
+      state.keyword = '';
+      document.getElementById('input-keyword').value = '';
+      updateKeywordClearBtn();
+      saveState();
+      rebuildQueue();
+    }
+
+    function updateKeywordClearBtn() {
+      const btn = document.getElementById('btn-clear-keyword');
+      if (state.keyword && state.keyword.trim().length > 0) {
+        btn.classList.remove('hidden');
+      } else {
+        btn.classList.add('hidden');
+      }
+    }
+
+    function resetFiltersToAll() {
+      state.filter = 'all';
+      state.issue = 'ALL';
+      state.keyword = '';
+      populateIssueSelect();
+      saveState();
+      rebuildQueue();
+    }
+
+    function switchView(viewName) {
+      state.view = viewName;
+      saveState();
+      renderViewTabs();
+    }
+
+    function renderViewTabs() {
+      const quizView = document.getElementById('quiz-view');
+      const listView = document.getElementById('list-view');
+      const footerBar = document.getElementById('bottom-action-bar');
+      const btnQuiz = document.getElementById('btn-view-quiz');
+      const btnList = document.getElementById('btn-view-list');
+
+      if (state.view === 'list') {
+        quizView.classList.add('hidden');
+        listView.classList.remove('hidden');
+        footerBar.classList.add('hidden');
+        btnList.className = 'px-3 py-2 rounded-xl text-xs font-bold bg-brand-600 text-white shadow-sm transition';
+        btnQuiz.className = 'px-3 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-200 hover:bg-slate-700 transition';
+        renderListView();
+      } else {
+        quizView.classList.remove('hidden');
+        listView.classList.add('hidden');
+        footerBar.classList.remove('hidden');
+        btnQuiz.className = 'px-3 py-2 rounded-xl text-xs font-bold bg-brand-600 text-white shadow-sm transition';
+        btnList.className = 'px-3 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-200 hover:bg-slate-700 transition';
+      }
+    }
+
+    function getCurrentQuestion() {
+      if (!queueIds.length) return null;
+      return QUESTIONS_DATA.find((q) => q.id === queueIds[currentIndex]) || null;
+    }
+
+    function onSelectChoice(choiceKey) {
+      if (isSubmitted) return;
+      const q = getCurrentQuestion();
+      if (!q) return;
+
+      if (q.type === 'single' || q.type === 'combo') {
+        selectedKeys.clear();
+        selectedKeys.add(choiceKey);
+      } else {
+        if (selectedKeys.has(choiceKey)) {
+          selectedKeys.delete(choiceKey);
+        } else {
+          if (typeof q.selectCount === 'number' && selectedKeys.size >= q.selectCount) {
+            showToast(`この問題は${q.selectCount}つ選択です。先に1つ解除してください。`);
+            return;
+          }
+          selectedKeys.add(choiceKey);
+        }
+      }
+      renderQuestionCard();
+      updateBottomBar();
+    }
+
+    function submitAnswer() {
+      const q = getCurrentQuestion();
+      if (!q || isSubmitted) return;
+
+      if (selectedKeys.size === 0) {
+        showToast('選択肢を選んでください');
+        return;
+      }
+      if (q.type === 'multi' && typeof q.selectCount === 'number' && selectedKeys.size !== q.selectCount) {
+        showToast(`${q.selectCount}つ選んでから解答してください（現在 ${selectedKeys.size}個）`);
+        return;
+      }
+
+      isSubmitted = true;
+      manualExplanationOpen = true;
+
+      const rec = getRecord(q.id);
+      rec.attempts += 1;
+
+      const chosenSorted = [...selectedKeys].sort();
+      const ansSorted = [...q.answers].sort();
+      const isCorrect = chosenSorted.length === ansSorted.length && chosenSorted.every((v, i) => v === ansSorted[i]);
+
+      if (isCorrect) {
+        rec.correctCount += 1;
+        rec.lastResult = 'correct';
+        showToast('正解！');
+      } else {
+        rec.wrongCount += 1;
+        rec.lastResult = 'wrong';
+        showToast('不正解（「間違えた」に記録しました）');
+      }
+
+      state.records[q.id] = rec;
+      saveState();
+      renderStats();
+      renderQuestionCard();
+      updateBottomBar();
+    }
+
+    function toggleExplanationManual() {
+      const q = getCurrentQuestion();
+      if (!q) return;
+      manualExplanationOpen = !manualExplanationOpen;
+      renderExplanationPanel(q);
+      updateBottomBar();
+    }
+
+    function toggleBookmarkCurrent() {
+      const q = getCurrentQuestion();
+      if (!q) return;
+      const rec = getRecord(q.id);
+      rec.bookmarked = !rec.bookmarked;
+      state.records[q.id] = rec;
+      saveState();
+      renderStats();
+      renderQuestionCard();
+      showToast(rec.bookmarked ? '★ 要チェックに登録しました' : '要チェックを解除しました');
+    }
+
+    function prevQuestion() {
+      if (!queueIds.length) return;
+      currentIndex = currentIndex > 0 ? currentIndex - 1 : queueIds.length - 1;
+      resetInteraction();
+      renderQuestionCard();
+      updateBottomBar();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function nextQuestion() {
+      if (!queueIds.length) return;
+      if (currentIndex < queueIds.length - 1) {
+        currentIndex += 1;
+      } else {
+        currentIndex = 0;
+        showToast('最後の問題まで終了しました。先頭に戻ります');
+      }
+      resetInteraction();
+      renderQuestionCard();
+      updateBottomBar();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function jumpToQuestion(qId) {
+      state.view = 'quiz';
+      if (!queueIds.includes(qId)) {
+        state.filter = 'all';
+        state.issue = 'ALL';
+        state.keyword = '';
+        populateIssueSelect();
+        rebuildQueue(qId);
+      } else {
+        currentIndex = queueIds.indexOf(qId);
+        resetInteraction();
+        saveState();
+        renderAll();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleIssueAccordion(issue) {
+      state.openIssues[issue] = !state.openIssues[issue];
+      saveState();
+      renderListView();
+    }
+
+    function expandCollapseAll(open) {
+      getIssueGroups().forEach((g) => {
+        state.openIssues[g.issue] = open;
+      });
+      saveState();
+      renderListView();
+    }
+
+    function toggleResetModal(show) {
+      document.getElementById('reset-modal').classList.toggle('hidden', !show);
+    }
+
+    function confirmResetHistory() {
+      const keepView = state.view;
+      state = createDefaultState();
+      state.view = keepView;
+      saveState();
+      populateIssueSelect();
+      rebuildQueue();
+      toggleResetModal(false);
+      showToast('学習履歴をリセットしました');
+    }
+
+    function renderAll() {
+      renderStats();
+      renderFilterButtons();
+      renderQuestionCard();
+      renderViewTabs();
+      updateBottomBar();
+    }
+
+    function renderStats() {
+      const total = QUESTIONS_DATA.length;
+      let answered = 0;
+      let totalCorrect = 0;
+      let totalAttempts = 0;
+      let wrongCount = 0;
+      let bookmarkCount = 0;
+
+      QUESTIONS_DATA.forEach((q) => {
+        const rec = getRecord(q.id);
+        if (rec.attempts > 0) answered += 1;
+        totalCorrect += rec.correctCount || 0;
+        totalAttempts += rec.attempts || 0;
+        if (rec.lastResult === 'wrong' || rec.wrongCount > 0) wrongCount += 1;
+        if (rec.bookmarked) bookmarkCount += 1;
+      });
+
+      const accuracy = totalAttempts > 0 ? Math.round((totalCorrect / totalAttempts) * 100) : null;
+      const pct = Math.round((answered / total) * 100);
+
+      document.getElementById('stat-answered').textContent = answered;
+      document.getElementById('stat-total').textContent = total;
+      document.getElementById('stat-accuracy').textContent = accuracy !== null ? `${accuracy}%` : '-%';
+      document.getElementById('stat-wrong').textContent = wrongCount;
+      document.getElementById('stat-bookmark').textContent = bookmarkCount;
+      document.getElementById('progress-bar-fill').style.width = `${pct}%`;
+    }
+
+    function renderFilterButtons() {
+      const active = 'py-2 px-1 rounded-xl text-[11px] sm:text-xs font-bold border bg-brand-700 text-white border-brand-700 text-center transition';
+      const inactive = 'py-2 px-1 rounded-xl text-[11px] sm:text-xs font-bold border bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100 text-center transition';
+
+      document.getElementById('filter-all').className = state.filter === 'all' ? active : inactive;
+      document.getElementById('filter-unanswered').className = state.filter === 'unanswered' ? active : inactive;
+      document.getElementById('filter-wrong').className = state.filter === 'wrong' ? active : inactive;
+      document.getElementById('filter-bookmark').className = state.filter === 'bookmark' ? active : inactive;
+
+      const shuffleBtn = document.getElementById('btn-shuffle-toggle');
+      const shuffleLabel = document.getElementById('shuffle-label');
+      if (state.shuffle) {
+        shuffleBtn.className = 'shrink-0 inline-flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-bold border bg-navy-900 text-white border-navy-900 transition';
+        shuffleLabel.textContent = 'ランダム';
+      } else {
+        shuffleBtn.className = 'shrink-0 inline-flex items-center gap-1 px-3 py-2 rounded-xl text-xs font-bold border bg-slate-50 text-slate-700 border-slate-300 hover:bg-slate-100 transition';
+        shuffleLabel.textContent = '順番';
+      }
+    }
+
+    function renderQuestionCard() {
+      const emptyEl = document.getElementById('empty-state');
+      const cardEl = document.getElementById('question-card');
+      const q = getCurrentQuestion();
+
+      if (!q) {
+        emptyEl.classList.remove('hidden');
+        cardEl.classList.add('hidden');
+        const reasonEl = document.getElementById('empty-reason');
+        if (state.keyword && state.keyword.trim()) {
+          reasonEl.textContent = `キーワード「${state.keyword}」に一致する問題が見つかりませんでした。`;
+        } else if (state.filter === 'unanswered') {
+          reasonEl.textContent = 'この範囲の未解答問題はありません！すべて解答済みです。';
+        } else if (state.filter === 'wrong') {
+          reasonEl.textContent = '現在「間違えた問題」はありません。';
+        } else if (state.filter === 'bookmark') {
+          reasonEl.textContent = '現在「★要チェック」に登録された問題はありません。';
+        } else {
+          reasonEl.textContent = '現在の絞り込み条件に一致する問題がありません。';
+        }
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      cardEl.classList.remove('hidden');
+
+      const rec = getRecord(q.id);
+      document.getElementById('q-issue-badge').textContent = q.issue;
+      document.getElementById('q-number-badge').textContent = q.number;
+
+      const modeLabel = q.type === 'combo'
+        ? '組み合わせ'
+        : q.type === 'multi'
+          ? (q.selectCount === 'all' ? 'すべて選べ' : `複数選択(${q.selectCount}つ)`)
+          : '単一選択';
+      document.getElementById('q-mode-badge').textContent = modeLabel;
+      document.getElementById('q-topic-text').textContent = q.topic;
+      document.getElementById('q-progress-text').textContent = `問題 ${currentIndex + 1} / ${queueIds.length}`;
+
+      const histBadge = document.getElementById('q-history-badge');
+      if (rec.attempts === 0) {
+        histBadge.className = 'text-[11px] px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 font-medium';
+        histBadge.textContent = '未解答';
+      } else if (rec.lastResult === 'correct') {
+        histBadge.className = 'text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold';
+        histBadge.textContent = `前回正解（${rec.correctCount}/${rec.attempts}回）`;
+      } else {
+        histBadge.className = 'text-[11px] px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800 font-bold';
+        histBadge.textContent = `前回不正解（${rec.attempts}回解答）`;
+      }
+
+      const bmBtn = document.getElementById('btn-bookmark');
+      const bmStar = document.getElementById('bookmark-star');
+      const bmText = document.getElementById('bookmark-text');
+      if (rec.bookmarked) {
+        bmBtn.className = 'shrink-0 px-3 py-2 rounded-xl border border-amber-400 bg-amber-50 text-amber-900 text-xs font-bold flex items-center gap-1 transition';
+        bmStar.textContent = '★';
+        bmText.textContent = '登録済';
+      } else {
+        bmBtn.className = 'shrink-0 px-3 py-2 rounded-xl border border-slate-300 bg-white text-slate-700 text-xs font-bold flex items-center gap-1 hover:bg-slate-50 transition';
+        bmStar.textContent = '☆';
+        bmText.textContent = 'チェック';
+      }
+
+      document.getElementById('q-prompt').textContent = q.prompt;
+
+      const hintEl = document.getElementById('q-selection-hint');
+      if (q.type === 'multi') {
+        if (q.selectCount === 'all') {
+          hintEl.textContent = `※ 正しいものをすべて選択（現在 ${selectedKeys.size}個選択中）`;
+        } else {
+          hintEl.textContent = `※ ${q.selectCount}つ選択（現在 ${selectedKeys.size} / ${q.selectCount} 選択中）`;
+        }
+      } else {
+        hintEl.textContent = '※ 1つ選択してください';
+      }
+
+      renderChoices(q);
+      renderExplanationPanel(q);
+    }
+
+    function renderChoices(q) {
+      const container = document.getElementById('choices-container');
+      container.innerHTML = '';
+
+      q.choices.forEach((choice) => {
+        const isSelected = selectedKeys.has(choice.key);
+        const isCorrectAns = q.answers.includes(choice.key);
+
+        let cardStyle = 'choice-card w-full text-left rounded-xl p-3.5 border flex items-start gap-3 ';
+        let badgeStyle = 'w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold shrink-0 mt-0.5 ';
+        let statusTag = '';
+
+        if (!isSubmitted) {
+          if (isSelected) {
+            cardStyle += 'bg-brand-50 border-brand-600 ring-1 ring-brand-600 text-slate-900';
+            badgeStyle += 'bg-brand-700 text-white';
+          } else {
+            cardStyle += 'bg-white border-slate-200 hover:border-brand-600/50 hover:bg-slate-50 text-slate-800';
+            badgeStyle += 'bg-slate-100 text-slate-700';
+          }
+        } else {
+          if (isCorrectAns && isSelected) {
+            cardStyle += 'bg-emerald-50 border-emerald-500 text-slate-900';
+            badgeStyle += 'bg-emerald-600 text-white';
+            statusTag = '<span class="ml-auto shrink-0 text-[11px] font-bold px-2 py-0.5 rounded-md bg-emerald-600 text-white">正答</span>';
+          } else if (isCorrectAns && !isSelected) {
+            cardStyle += 'bg-emerald-50/70 border-emerald-500 border-dashed text-slate-900';
+            badgeStyle += 'bg-emerald-600 text-white';
+            statusTag = '<span class="ml-auto shrink-0 text-[11px] font-bold px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800">正答</span>';
+          } else if (!isCorrectAns && isSelected) {
+            cardStyle += 'bg-rose-50 border-rose-400 text-slate-900';
+            badgeStyle += 'bg-rose-600 text-white';
+            statusTag = '<span class="ml-auto shrink-0 text-[11px] font-bold px-2 py-0.5 rounded-md bg-rose-600 text-white">誤選択</span>';
+          } else {
+            cardStyle += 'bg-white border-slate-200 text-slate-500 opacity-75';
+            badgeStyle += 'bg-slate-100 text-slate-500';
+          }
+        }
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = cardStyle;
+        btn.disabled = isSubmitted;
+        btn.onclick = () => onSelectChoice(choice.key);
+
+        btn.innerHTML = `
+          <span class="${badgeStyle}">${escapeHtml(choice.key)}</span>
+          <span class="text-sm leading-relaxed flex-1 font-medium">${escapeHtml(choice.label)}</span>
+          ${statusTag}
+        `;
+        container.appendChild(btn);
+      });
+    }
+
+    function renderExplanationPanel(q) {
+      const panel = document.getElementById('explanation-panel');
+      if (!manualExplanationOpen && !isSubmitted) {
+        panel.classList.add('hidden');
+        return;
+      }
+
+      panel.classList.remove('hidden');
+      const resultBanner = document.getElementById('result-banner');
+      const resultIcon = document.getElementById('result-icon');
+      const resultTitle = document.getElementById('result-title');
+      const resultAns = document.getElementById('result-correct-answers');
+
+      const ansText = q.answers.join(', ');
+      const chosenText = selectedKeys.size > 0 ? [...selectedKeys].sort().join(', ') : '未選択';
+
+      if (!isSubmitted) {
+        resultBanner.className = 'rounded-xl p-3.5 border bg-brand-50 border-brand-200 text-brand-950 flex items-start gap-2.5';
+        resultIcon.textContent = '📖';
+        resultTitle.textContent = '解説表示';
+        resultAns.textContent = `正答: ${ansText}`;
+      } else {
+        const chosenSorted = [...selectedKeys].sort();
+        const ansSorted = [...q.answers].sort();
+        const isCorrect = chosenSorted.length === ansSorted.length && chosenSorted.every((v, i) => v === ansSorted[i]);
+        if (isCorrect) {
+          resultBanner.className = 'rounded-xl p-3.5 border bg-emerald-50 border-emerald-300 text-emerald-950 flex items-start gap-2.5';
+          resultIcon.textContent = '⭕';
+          resultTitle.textContent = '正解！';
+          resultAns.textContent = `正答: ${ansText}（あなたの解答: ${chosenText}）`;
+        } else {
+          resultBanner.className = 'rounded-xl p-3.5 border bg-rose-50 border-rose-300 text-rose-950 flex items-start gap-2.5';
+          resultIcon.textContent = '❌';
+          resultTitle.textContent = '不正解';
+          resultAns.textContent = `正答: ${ansText}（あなたの解答: ${chosenText}）`;
+        }
+      }
+
+      document.getElementById('explanation-body').textContent = q.explanation;
+    }
+
+    function updateBottomBar() {
+      const q = getCurrentQuestion();
+      const btnPrev = document.getElementById('btn-prev');
+      const btnSubmit = document.getElementById('btn-submit');
+      const btnExp = document.getElementById('btn-toggle-exp');
+      const btnNext = document.getElementById('btn-next');
+
+      if (!q) {
+        btnPrev.disabled = true;
+        btnSubmit.disabled = true;
+        btnExp.disabled = true;
+        btnNext.disabled = true;
+        return;
+      }
+
+      btnPrev.disabled = queueIds.length <= 1;
+      btnNext.disabled = queueIds.length <= 1;
+      btnExp.disabled = false;
+
+      if (isSubmitted) {
+        btnSubmit.disabled = true;
+        btnSubmit.textContent = '解答済み';
+        btnSubmit.className = 'flex-1 py-3 px-4 rounded-xl bg-slate-400 text-white text-sm sm:text-base font-bold cursor-default';
+      } else {
+        btnSubmit.disabled = selectedKeys.size === 0;
+        btnSubmit.textContent = '解答する';
+        btnSubmit.className = 'flex-1 py-3 px-4 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-sm sm:text-base font-bold shadow-sm transition disabled:opacity-40 disabled:pointer-events-none';
+      }
+
+      btnExp.textContent = manualExplanationOpen ? '閉じる' : '解説';
+    }
+
+    function renderListView() {
+      const container = document.getElementById('list-container');
+      const filtered = getFilteredQuestions();
+      document.getElementById('list-count-text').textContent = `表示中: ${filtered.length} / 全${QUESTIONS_DATA.length}問`;
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl p-6 text-center border border-slate-200 text-sm text-slate-600">
+            現在の絞り込み条件に一致する問題はありません。
+          </div>
+        `;
+        return;
+      }
+
+      const groupMap = new Map();
+      filtered.forEach((q) => {
+        if (!groupMap.has(q.issue)) {
+          groupMap.set(q.issue, { issue: q.issue, topic: q.topic, items: [] });
+        }
+        groupMap.get(q.issue).items.push(q);
+      });
+
+      container.innerHTML = Array.from(groupMap.values()).map((g) => {
+        const isOpen = state.openIssues[g.issue] === true || (state.issue !== 'ALL') || Boolean(state.keyword && state.keyword.trim());
+        const answeredInGroup = g.items.filter((q) => getRecord(q.id).attempts > 0).length;
+
+        const itemsHtml = isOpen
+          ? `<div class="border-t border-slate-200 divide-y divide-slate-200/80">
+              ${g.items.map((q) => {
+                const rec = getRecord(q.id);
+                const statusTag = rec.lastResult === 'correct'
+                  ? '<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-100 text-emerald-800">正解</span>'
+                  : rec.lastResult === 'wrong'
+                    ? '<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-rose-100 text-rose-800">誤答</span>'
+                    : '<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-600">未解答</span>';
+                const bmTag = rec.bookmarked
+                  ? '<span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-100 text-amber-900">★</span>'
+                  : '';
+
+                return `
+                  <div class="p-3.5 space-y-2 bg-white">
+                    <div class="flex items-center justify-between gap-2">
+                      <div class="flex items-center gap-1.5 flex-wrap">
+                        <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-brand-100 text-brand-900">${escapeHtml(q.number)}</span>
+                        ${statusTag}
+                        ${bmTag}
+                      </div>
+                      <button
+                        type="button"
+                        onclick="jumpToQuestion('${escapeHtml(q.id)}')"
+                        class="px-3 py-1.5 rounded-xl bg-brand-700 hover:bg-brand-800 text-white text-xs font-bold shrink-0"
+                      >
+                        この問題を解く
+                      </button>
+                    </div>
+                    <p class="text-xs sm:text-sm font-bold text-slate-900 leading-relaxed whitespace-pre-wrap">${escapeHtml(q.prompt)}</p>
+                    <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/80 space-y-1.5">
+                      <p class="text-xs font-bold text-brand-800">正答: ${escapeHtml(q.answers.join(', '))}</p>
+                      <p class="text-xs text-slate-700 leading-relaxed whitespace-pre-wrap">${escapeHtml(q.explanation)}</p>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>`
+          : '';
+
+        return `
+          <div class="bg-white rounded-2xl shadow-sm border border-slate-200/90 overflow-hidden ${isOpen ? 'accordion-open' : ''}">
+            <button
+              type="button"
+              onclick="toggleIssueAccordion('${escapeHtml(g.issue)}')"
+              class="w-full px-4 py-3.5 flex items-center justify-between gap-3 text-left hover:bg-slate-50 transition"
+            >
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-navy-900 text-white">${escapeHtml(g.issue)}</span>
+                  <span class="text-xs font-bold text-brand-700">${answeredInGroup}/${g.items.length}問 解答済</span>
+                </div>
+                <p class="text-xs sm:text-sm font-bold text-slate-800 mt-1 truncate">${escapeHtml(g.topic)}</p>
+              </div>
+              <span class="accordion-chevron text-slate-400 text-sm font-bold shrink-0">▼</span>
+            </button>
+            ${itemsHtml}
+          </div>
+        `;
+      }).join('');
+    }
+
+    (function init() {
+      populateIssueSelect();
+      rebuildQueue();
+    })();
+  </script>
+</body>
+</html>
+```
